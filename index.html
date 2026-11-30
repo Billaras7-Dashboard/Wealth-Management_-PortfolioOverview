@@ -5307,14 +5307,24 @@ function applyPrice(ticker, val) {
   recalc();
 }
 
-// Sync KEM tab prices from Current Prices (holdings array)
+// Sync KEM tab prices from holdings[] (source of truth after loadSavedPrices)
 function syncKEMPrices() {
-  const hABAX = holdings.find(h=>h.ticker==='ΑΒΑΞ');
-  const hALWN = holdings.find(h=>h.ticker==='ALWN');
+  // Χρησιμοποιεί querySelector για να βρει το σωστό input από το onchange attribute
+  // (αποφεύγει το πρόβλημα duplicate IDs για Greek tickers)
+  function getPriceInputVal(ticker) {
+    const escaped = ticker.replace(/'/g,"\\'");
+    const inp = document.querySelector(`input.pc-input[onchange*="applyPrice('${escaped}'"]`);
+    if(inp) return parseFloat(inp.value)||0;
+    // fallback: holdings array
+    const h = holdings.find(h=>h.ticker===ticker);
+    return h ? h.price : 0;
+  }
+  const pABAX = getPriceInputVal('ΑΒΑΞ');
+  const pALWN = getPriceInputVal('ALWN');
   const inpABAX = document.getElementById('kemABAX');
   const inpALWN = document.getElementById('kemALWN');
-  if(inpABAX && hABAX) inpABAX.value = hABAX.price.toFixed(2);
-  if(inpALWN && hALWN) inpALWN.value = hALWN.price.toFixed(2);
+  if(inpABAX && pABAX) inpABAX.value = pABAX.toFixed(2);
+  if(inpALWN && pALWN) inpALWN.value = pALWN.toFixed(2);
   updateKEM();
 }
 
