@@ -295,6 +295,7 @@
 <div class="tabs-bar">
   <button class="tab-btn active" onclick="showTab('dashboard')">📊 Dashboard</button>
   <button class="tab-btn" onclick="showTab('prices')">💹 Current Prices</button>
+  <button class="tab-btn" onclick="showTab('platforms')">🏛️ Πλατφόρμες</button>
   <button class="tab-btn" onclick="showTab('holdings')">📋 Holdings</button>
   <button class="tab-btn" onclick="showTab('transactions')">📝 Transactions</button>
   <button class="tab-btn" onclick="showTab('dividends')">💰 Dividends</button>
@@ -1090,6 +1091,22 @@
 </div>
 
 </div>
+<!-- ======================== PLATFORMS TAB ======================== -->
+<div id="tab-platforms" class="tab-content">
+  <div class="section-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h2 style="margin:0;font-size:18px;">🏛️ Ανά Πλατφόρμα</h2>
+      <span style="font-size:12px;color:var(--text-muted);">Τιμές από Current Prices · Αυτόματη ανανέωση</span>
+    </div>
+    <!-- Summary KPI cards -->
+    <div id="platformKPIs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:24px;"></div>
+    <!-- Grand total bar -->
+    <div id="platformGrandTotal" style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:14px 20px;margin-bottom:24px;display:flex;gap:32px;flex-wrap:wrap;align-items:center;"></div>
+    <!-- Per-platform detail tables -->
+    <div id="platformTables"></div>
+  </div>
+</div>
+
 <!-- ======================== HOLDINGS TAB ======================== -->
 <div id="tab-holdings" class="tab-content">
   <div class="card">
@@ -4796,77 +4813,46 @@ function fmtEur(n, decimals=0) { return '€'+fmt(n, decimals); }
 function fmtPct(n, decimals=1, sign=true) { return (sign&&n>=0?'+':'')+fmt(n,decimals)+'%'; }
 
 const holdings = [
-  // ─── PIRAEUS ──────────────────────────────────────────────────────────────
-  // NVDA: Piraeus, 131sh, current price €226.32 (was €183 — big uplift)
-  {ticker:'CMFC',    name:'Capital Maritime (IPO)',    cat:'Stock',    shares:217,    avgCost:7.50,    price:7.44,    currency:'EUR', invested:1628,   value:1614,   pl:-13,    roi:-0.80, divAnn:0,    divYoC:0,    market:'GR'},
-  {ticker:'NVDA',    name:'NVIDIA Corp.',              cat:'Stock-US', shares:131,    avgCost:77.63,   price:166.19,  currency:'EUR', invested:10170,  value:21771,  pl:11601,  roi:114.1, divAnn:6,    divYoC:0.06, market:'US'},
-  // MSFT: Piraeus, 12sh, price €541.15→€541.15 USD (13/10/2026)
-  {ticker:'MSFT',    name:'Microsoft Corp.',            cat:'Stock-US', shares:12,     avgCost:399.756, price:523.00,  currency:'EUR', invested:4797,   value:6276,   pl:1479,   roi:30.8,  divAnn:42,   divYoC:0.89, market:'US'},
-  // BABA: Piraeus, 20sh, price $110.78 (13/10/2026)
-  {ticker:'BABA',    name:'Alibaba Group',              cat:'Stock-US', shares:20,     avgCost:69.138,  price:94.36,   currency:'EUR', invested:1383,   value:1887,   pl:504,    roi:36.5,  divAnn:21,   divYoC:1.52, market:'US'},
-  // ΓΕΚ ΤΕΡΝΑ: Piraeus, 135sh, price €40.82 (13/10/2026)
-  {ticker:'ΓΕΚΤΕΡΝΑ',name:'ΓΕΚ ΤΕΡΝΑ Α.Ε.',           cat:'Stock',    shares:135,    avgCost:21.459,  price:42.16,   currency:'EUR', invested:2897,   value:5692,   pl:2795,   roi:96.4,  divAnn:59,   divYoC:2.03, market:'GR'},
-  // ΔΕΗ: Piraeus 406sh (400+6 αγορά 11/11/2026 @€23.78), avgCost weighted 16.3789
-  {ticker:'ΔΕΗ',     name:'Δημόσια Επιχείρηση Ηλεκτρισμού', cat:'Stock', shares:406,  avgCost:16.389,  price:23.10,   currency:'EUR', invested:6654,   value:9379,   pl:2725,   roi:41.0,  divAnn:120,  divYoC:1.80, market:'GR'},
-  // ΑΚΤΩΡ: Piraeus, 450sh, price €9.70 (13/10/2026)
-  {ticker:'AKTR',    name:'ΑΚΤΩΡ Α.Ε.',                cat:'Stock',    shares:450,    avgCost:9.3393,  price:10.16,   currency:'EUR', invested:4203,   value:4572,   pl:369,    roi:8.78,  divAnn:0,    divYoC:0,    market:'GR'},
-  // ΕΤΕ: Piraeus 210sh, price €16.30 (13/10/2026)
-  {ticker:'ΕΤΕ',     name:'Εθνική Τράπεζα',            cat:'Stock',    shares:210,    avgCost:9.4866,  price:17.56,   currency:'EUR', invested:1992,   value:3688,   pl:1696,   roi:85.1,  divAnn:89,   divYoC:4.46, market:'GR'},
-  // ΠΕΙΡ: Piraeus 355sh, price €9.782 (13/10/2026)
-  {ticker:'ΠΕΙΡ',    name:'Τράπεζα Πειραιώς',          cat:'Stock',    shares:355,    avgCost:4.1612,  price:10.05,   currency:'EUR', invested:1477,   value:3568,   pl:2091,   roi:141.6, divAnn:106,  divYoC:7.17, market:'GR'},
-  // ΑΛΦΑ: Piraeus 500sh, price €4.294 (13/10/2026)
-  {ticker:'ΑΛΦΑ',    name:'Alpha Services & Participations', cat:'Stock', shares:500,  avgCost:4.0807,  price:4.752,   currency:'EUR', invested:2040,   value:2376,   pl:336,    roi:16.5,  divAnn:9,    divYoC:0.44, market:'GR'},
-  // GEK Bond: 7×€1000 face value, coupon 3.20% → €224/yr
-  {ticker:'ΓΕΚ Bond', name:'ΓΕΚ ΤΕΡΝΑ Ομόλογο 7×€1000', cat:'Bond',   shares:7,      avgCost:1000,    price:1000,    currency:'EUR', invested:7000,   value:7000,   pl:0,      roi:0,     divAnn:224,  divYoC:3.20, market:'GR'},
-  // AKTOR Bond: 4×€1000 face, coupon 4.70% → €188/yr
-  {ticker:'AKTOR Bond',name:'ΑΚΤΩΡ Ομόλογο 4×€1000',   cat:'Bond',    shares:4,      avgCost:1000,    price:1000,    currency:'EUR', invested:4000,   value:4000,   pl:0,      roi:0,     divAnn:188,  divYoC:4.70, market:'GR'},
+  // ─── PIRAEUS SECURITIES ───────────────────────────────────────────────────
+  {ticker:'CMFC',    name:'Capital Maritime (IPO)',    cat:'Stock',    shares:217,    avgCost:7.50,    price:7.44,    currency:'EUR', invested:1628,   value:1614,   pl:-13,    roi:-0.80, divAnn:0,    divYoC:0,    market:'GR', platform:'Πειραιώς'},
+  {ticker:'NVDA',    name:'NVIDIA Corp.',              cat:'Stock-US', shares:131,    avgCost:77.63,   price:166.19,  currency:'EUR', invested:10170,  value:21771,  pl:11601,  roi:114.1, divAnn:6,    divYoC:0.06, market:'US', platform:'Πειραιώς'},
+  {ticker:'MSFT',    name:'Microsoft Corp.',            cat:'Stock-US', shares:12,     avgCost:399.756, price:523.00,  currency:'EUR', invested:4797,   value:6276,   pl:1479,   roi:30.8,  divAnn:42,   divYoC:0.89, market:'US', platform:'Πειραιώς'},
+  {ticker:'BABA',    name:'Alibaba Group',              cat:'Stock-US', shares:20,     avgCost:69.138,  price:94.36,   currency:'EUR', invested:1383,   value:1887,   pl:504,    roi:36.5,  divAnn:21,   divYoC:1.52, market:'US', platform:'Πειραιώς'},
+  {ticker:'ΓΕΚΤΕΡΝΑ',name:'ΓΕΚ ΤΕΡΝΑ Α.Ε.',           cat:'Stock',    shares:135,    avgCost:21.459,  price:42.16,   currency:'EUR', invested:2897,   value:5692,   pl:2795,   roi:96.4,  divAnn:59,   divYoC:2.03, market:'GR', platform:'Πειραιώς'},
+  {ticker:'ΔΕΗ',     name:'Δημόσια Επιχείρηση Ηλεκτρισμού', cat:'Stock', shares:406,  avgCost:16.389,  price:23.10,   currency:'EUR', invested:6654,   value:9379,   pl:2725,   roi:41.0,  divAnn:120,  divYoC:1.80, market:'GR', platform:'Πειραιώς'},
+  {ticker:'AKTR',    name:'ΑΚΤΩΡ Α.Ε.',                cat:'Stock',    shares:450,    avgCost:9.3393,  price:10.16,   currency:'EUR', invested:4203,   value:4572,   pl:369,    roi:8.78,  divAnn:0,    divYoC:0,    market:'GR', platform:'Πειραιώς'},
+  {ticker:'ΕΤΕ',     name:'Εθνική Τράπεζα',            cat:'Stock',    shares:210,    avgCost:9.4866,  price:17.56,   currency:'EUR', invested:1992,   value:3688,   pl:1696,   roi:85.1,  divAnn:89,   divYoC:4.46, market:'GR', platform:'Πειραιώς'},
+  {ticker:'ΠΕΙΡ',    name:'Τράπεζα Πειραιώς',          cat:'Stock',    shares:355,    avgCost:4.1612,  price:10.05,   currency:'EUR', invested:1477,   value:3568,   pl:2091,   roi:141.6, divAnn:106,  divYoC:7.17, market:'GR', platform:'Πειραιώς'},
+  {ticker:'ΑΛΦΑ',    name:'Alpha Services & Participations', cat:'Stock', shares:500,  avgCost:4.0807,  price:4.752,   currency:'EUR', invested:2040,   value:2376,   pl:336,    roi:16.5,  divAnn:9,    divYoC:0.44, market:'GR', platform:'Πειραιώς'},
+  {ticker:'ΓΕΚ Bond', name:'ΓΕΚ ΤΕΡΝΑ Ομόλογο 7×€1000', cat:'Bond',   shares:7,      avgCost:1000,    price:1000,    currency:'EUR', invested:7000,   value:7000,   pl:0,      roi:0,     divAnn:224,  divYoC:3.20, market:'GR', platform:'Πειραιώς'},
+  {ticker:'AKTOR Bond',name:'ΑΚΤΩΡ Ομόλογο 4×€1000',   cat:'Bond',    shares:4,      avgCost:1000,    price:1000,    currency:'EUR', invested:4000,   value:4000,   pl:0,      roi:0,     divAnn:188,  divYoC:4.70, market:'GR', platform:'Πειραιώς'},
+  {ticker:'VUAA',    name:'Vanguard S&P500 UCITS Acc',  cat:'ETF',      shares:78,     avgCost:104.965, price:133.615, currency:'EUR', invested:8187,   value:10422,  pl:2235,   roi:27.3,  divAnn:0,    divYoC:0,    market:'EU', platform:'Πειραιώς'},
   // ─── TRADE REPUBLIC ───────────────────────────────────────────────────────
-  // VUAA: Piraeus, 78sh @€135.34 (13/10/2026)
-  {ticker:'VUAA',    name:'Vanguard S&P500 UCITS Acc',  cat:'ETF',      shares:78,     avgCost:104.965, price:133.615, currency:'EUR', invested:8187,   value:10422,  pl:2235,   roi:27.3,  divAnn:0,    divYoC:0,    market:'EU'},
-  // VWCE: TR, 7sh (6+1 αγορά 11/11/2026 @€169.92), avgCost weighted 172.3543
-  {ticker:'VWCE',    name:'Vanguard FTSE All-World Acc', cat:'ETF',     shares:7,      avgCost:163.84,  price:170.90,  currency:'EUR', invested:1147,   value:1196,   pl:49,     roi:4.27,  divAnn:0,    divYoC:0,    market:'EU'},
-  // BYD: TR, 229.718955sh @€8.35 avg (from TR statement 13/10/2026)
-  {ticker:'BYD',     name:'BYD Co. Ltd.',               cat:'Stock-US', shares:229.718955,avgCost:10.03, price:7.52,    currency:'EUR', invested:2304,   value:1727,   pl:-577,   roi:-25.0, divAnn:0,    divYoC:0,    market:'HK'},
-  // BOND.TR: TR, 86sh @€4.51 (from TR statement 13/10/2026)
-  {ticker:'AGGG',    name:'Global Aggregate Bond ESG EUR',cat:'ETF',    shares:86,     avgCost:4.56,    price:4.53,    currency:'EUR', invested:392,    value:390,    pl:-3,     roi:-0.77, divAnn:8,    divYoC:2.04, market:'EU'},
-  // O.TR: TR, 8.081081sh (7.081081+1 αγορά 11/11/2026 @€53.15), avgCost weighted 49.7939
-  {ticker:'O.TR',    name:'Realty Income Corp.',         cat:'Stock-US', shares:8.081081,avgCost:52.85,   price:53.40,   currency:'EUR', invested:427,    value:432,    pl:4,      roi:1.0,   divAnn:28,   divYoC:6.56, market:'US'},
-  // VUAA.TR: TR, 22sh (19+3 αγορά 11/11/2026 @€131.91), avgCost weighted 134.5268
-  {ticker:'VUAA.TR', name:'Vanguard S&P500 USD Acc (TR)',cat:'ETF',    shares:22,     avgCost:131.91,  price:133.37,  currency:'EUR', invested:2902,   value:2934,   pl:32,     roi:1.10,  divAnn:0,    divYoC:0,    market:'EU'},
+  {ticker:'VWCE',    name:'Vanguard FTSE All-World Acc', cat:'ETF',     shares:7,      avgCost:163.84,  price:170.90,  currency:'EUR', invested:1147,   value:1196,   pl:49,     roi:4.27,  divAnn:0,    divYoC:0,    market:'EU', platform:'Trade Republic'},
+  {ticker:'BYD',     name:'BYD Co. Ltd.',               cat:'Stock-US', shares:229.718955,avgCost:10.03, price:7.52,    currency:'EUR', invested:2304,   value:1727,   pl:-577,   roi:-25.0, divAnn:0,    divYoC:0,    market:'HK', platform:'Trade Republic'},
+  {ticker:'AGGG',    name:'Global Aggregate Bond ESG EUR',cat:'ETF',    shares:86,     avgCost:4.56,    price:4.53,    currency:'EUR', invested:392,    value:390,    pl:-3,     roi:-0.77, divAnn:8,    divYoC:2.04, market:'EU', platform:'Trade Republic'},
+  {ticker:'O.TR',    name:'Realty Income Corp.',         cat:'Stock-US', shares:8.081081,avgCost:52.85,   price:53.40,   currency:'EUR', invested:427,    value:432,    pl:4,      roi:1.0,   divAnn:28,   divYoC:6.56, market:'US', platform:'Trade Republic'},
+  {ticker:'VUAA.TR', name:'Vanguard S&P500 USD Acc (TR)',cat:'ETF',    shares:22,     avgCost:131.91,  price:133.37,  currency:'EUR', invested:2902,   value:2934,   pl:32,     roi:1.10,  divAnn:0,    divYoC:0,    market:'EU', platform:'Trade Republic'},
   // ─── FREEDOM24 ─────────────────────────────────────────────────────────────
-  // MTLN: Freedom24, 223sh @$48.86→€44.73
-  {ticker:'ΜΤΛΝ',    name:'Metlen Energy & Metals',       cat:'Stock',    shares:225,    avgCost:41.855,  price:46.02,   currency:'EUR', invested:9417,   value:10355,  pl:938,    roi:9.96,  divAnn:328,  divYoC:3.48, market:'GR'},
-  // META: Freedom24, 2sh @$734.32→€672 (was €785 — price down)
-  {ticker:'META',    name:'Meta Platforms Inc.',         cat:'Stock-US', shares:2,      avgCost:143.01,  price:623.52,  currency:'EUR', invested:286,    value:1247,   pl:961,    roi:336.0, divAnn:6,    divYoC:2.10, market:'US'},
-  // C: Freedom24, 2sh @$129.74 (13/10/2026)
-  {ticker:'C',       name:'Citigroup Inc.',              cat:'Stock-US', shares:2,      avgCost:51.81,   price:124.81,  currency:'EUR', invested:104,    value:250,    pl:146,    roi:140.5, divAnn:10,   divYoC:9.62, market:'US'},
-  // SCHD: Freedom24, 6sh @$33.22 (13/10/2026)
-  {ticker:'SCHD',    name:'Schwab US Dividend Equity ETF',cat:'ETF',    shares:6,      avgCost:25.56,   price:35.99,   currency:'EUR', invested:153,    value:216,    pl:63,     roi:41.2,  divAnn:13,   divYoC:8.50, market:'US'},
-  // FCX: Freedom24, 2sh @$71.97 (13/10/2026)
-  {ticker:'FCX',     name:'Freeport-McMoRan Inc.',       cat:'Stock-US', shares:2,      avgCost:44.41,   price:60.38,   currency:'EUR', invested:89,     value:121,    pl:32,     roi:35.9,  divAnn:2,    divYoC:2.25, market:'US'},
-  // AMZN: Freedom24, 3sh @$260.86 (13/10/2026)
-  {ticker:'AMZN',    name:'Amazon.com Inc.',             cat:'Stock-US', shares:3,      avgCost:97.49,   price:270.40,  currency:'EUR', invested:292,    value:811,    pl:519,    roi:177.7, divAnn:0,    divYoC:0,    market:'US'},
-  // SOFI: Freedom24, 25sh @$15.20 (13/10/2026)
-  {ticker:'SOFI',    name:'SoFi Technologies Inc.',      cat:'Stock-US', shares:25,     avgCost:5.80,    price:15.69,   currency:'EUR', invested:145,    value:392,    pl:247,    roi:170.3, divAnn:0,    divYoC:0,    market:'US'},
-  // TDOC: Freedom24, 10sh @$5.93 (13/10/2026)
-  {ticker:'TDOC',    name:'Teladoc Health Inc.',         cat:'Stock-US', shares:10,     avgCost:27.27,   price:8.70,    currency:'EUR', invested:273,    value:87,     pl:-186,   roi:-68.1, divAnn:0,    divYoC:0,    market:'US'},
+  {ticker:'ΜΤΛΝ',    name:'Metlen Energy & Metals',       cat:'Stock',    shares:225,    avgCost:41.855,  price:46.02,   currency:'EUR', invested:9417,   value:10355,  pl:938,    roi:9.96,  divAnn:328,  divYoC:3.48, market:'GR', platform:'Freedom24'},
+  {ticker:'META',    name:'Meta Platforms Inc.',         cat:'Stock-US', shares:2,      avgCost:143.01,  price:623.52,  currency:'EUR', invested:286,    value:1247,   pl:961,    roi:336.0, divAnn:6,    divYoC:2.10, market:'US', platform:'Freedom24'},
+  {ticker:'C',       name:'Citigroup Inc.',              cat:'Stock-US', shares:2,      avgCost:51.81,   price:124.81,  currency:'EUR', invested:104,    value:250,    pl:146,    roi:140.5, divAnn:10,   divYoC:9.62, market:'US', platform:'Freedom24'},
+  {ticker:'SCHD',    name:'Schwab US Dividend Equity ETF',cat:'ETF',    shares:6,      avgCost:25.56,   price:35.99,   currency:'EUR', invested:153,    value:216,    pl:63,     roi:41.2,  divAnn:13,   divYoC:8.50, market:'US', platform:'Freedom24'},
+  {ticker:'FCX',     name:'Freeport-McMoRan Inc.',       cat:'Stock-US', shares:2,      avgCost:44.41,   price:60.38,   currency:'EUR', invested:89,     value:121,    pl:32,     roi:35.9,  divAnn:2,    divYoC:2.25, market:'US', platform:'Freedom24'},
+  {ticker:'AMZN',    name:'Amazon.com Inc.',             cat:'Stock-US', shares:3,      avgCost:97.49,   price:270.40,  currency:'EUR', invested:292,    value:811,    pl:519,    roi:177.7, divAnn:0,    divYoC:0,    market:'US', platform:'Freedom24'},
+  {ticker:'SOFI',    name:'SoFi Technologies Inc.',      cat:'Stock-US', shares:25,     avgCost:5.80,    price:15.69,   currency:'EUR', invested:145,    value:392,    pl:247,    roi:170.3, divAnn:0,    divYoC:0,    market:'US', platform:'Freedom24'},
+  {ticker:'TDOC',    name:'Teladoc Health Inc.',         cat:'Stock-US', shares:10,     avgCost:27.27,   price:8.70,    currency:'EUR', invested:273,    value:87,     pl:-186,   roi:-68.1, divAnn:0,    divYoC:0,    market:'US', platform:'Freedom24'},
   // ─── BINANCE / CRYPTO ──────────────────────────────────────────────────────
   // ETH: Binance spot 3.11sh + WBETH 3.725sh = combined as ETH display
   // Showing separately: ETH spot and WBETH staked
-  {ticker:'ETH',     name:'Ethereum (Binance Earn)',     cat:'Crypto',   shares:3.11417843,avgCost:1720, price:1781,    currency:'EUR', invested:5357,   value:5546,   pl:189,    roi:3.5,   divAnn:0,    divYoC:0,    market:'Crypto', staked:true},
-  {ticker:'WBETH',   name:'Wrapped Beacon ETH (Spot)',   cat:'Crypto',   shares:3.72459303,avgCost:1974, price:1974,    currency:'EUR', invested:7353,   value:7353,   pl:0,      roi:0,     divAnn:0,    divYoC:0,    market:'Crypto'},
-  // SOL: Binance, 33.45113777sh €3.235.56 (13/10/2026)
-  {ticker:'SOL',     name:'Solana (Binance Spot+Earn)',  cat:'Crypto',   shares:33.55460188,avgCost:73.74,price:73.74,  currency:'EUR', invested:2474,   value:2474,   pl:0,      roi:0,     divAnn:0,    divYoC:0,    market:'Crypto', staked:true},
-  // ADA: Binance, 10.649sh @$0.2523→€0.2309
-  {ticker:'ADA',     name:'Cardano (Binance)',            cat:'Crypto',   shares:10649.43638814,avgCost:0.502,price:0.157,currency:'EUR', invested:5346,   value:1672,   pl:-3674,  roi:-68.7, divAnn:0,    divYoC:0,    market:'Crypto'},
-  // MANA: Binance, 459.6sh @$0.0977→€0.0894
-  {ticker:'MANA',    name:'Decentraland',                cat:'Crypto',   shares:459.6,  avgCost:2.42,    price:0.0827,  currency:'EUR', invested:1112,   value:38,     pl:-1074,  roi:-96.6, divAnn:0,    divYoC:0,    market:'Crypto'},
-  // BEAMX: Binance, 11.822.5sh €29.09 total (13/10/2026)
-  {ticker:'BEAMX',   name:'Beam (formerly Merit Circle)', cat:'Crypto',   shares:11822.5,avgCost:0.0374,  price:0.00246, currency:'EUR', invested:442,    value:29,     pl:-413,   roi:-93.4, divAnn:0,    divYoC:0,    market:'Crypto'},
-  // JASMY: Binance, 14.357.7sh €63.00 total (13/10/2026)
-  {ticker:'JASMY',   name:'JasmyCoin',                   cat:'Crypto',   shares:14357.7,avgCost:0.0109,  price:0.00439, currency:'EUR', invested:157,    value:63,     pl:-94,    roi:-59.9, divAnn:0,    divYoC:0,    market:'Crypto'},
-  // COTI: Binance, 3.067.3sh €34.67 total (13/10/2026) — νέο
-  {ticker:'COTI',    name:'COTI',                        cat:'Crypto',   shares:3067.3, avgCost:0.0693,  price:0.01130, currency:'EUR', invested:213,    value:35,     pl:-178,   roi:-83.6, divAnn:0,    divYoC:0,    market:'Crypto'},
+  {ticker:'ETH',     name:'Ethereum (Binance Earn)',     cat:'Crypto',   shares:3.11417843,avgCost:1720, price:1781,    currency:'EUR', invested:5357,   value:5546,   pl:189,    roi:3.5,   divAnn:0,    divYoC:0,    market:'Crypto', platform:'Binance', staked:true},
+  {ticker:'WBETH',   name:'Wrapped Beacon ETH (Spot)',   cat:'Crypto',   shares:3.72459303,avgCost:1974, price:1974,    currency:'EUR', invested:7353,   value:7353,   pl:0,      roi:0,     divAnn:0,    divYoC:0,    market:'Crypto', platform:'Binance'},
+  {ticker:'SOL',     name:'Solana (Binance Spot+Earn)',  cat:'Crypto',   shares:33.55460188,avgCost:73.74,price:73.74,  currency:'EUR', invested:2474,   value:2474,   pl:0,      roi:0,     divAnn:0,    divYoC:0,    market:'Crypto', platform:'Binance', staked:true},
+  {ticker:'ADA',     name:'Cardano (Binance)',            cat:'Crypto',   shares:10649.43638814,avgCost:0.502,price:0.157,currency:'EUR', invested:5346,   value:1672,   pl:-3674,  roi:-68.7, divAnn:0,    divYoC:0,    market:'Crypto', platform:'Binance'},
+  {ticker:'MANA',    name:'Decentraland',                cat:'Crypto',   shares:459.6,  avgCost:2.42,    price:0.0827,  currency:'EUR', invested:1112,   value:38,     pl:-1074,  roi:-96.6, divAnn:0,    divYoC:0,    market:'Crypto', platform:'Binance'},
+  {ticker:'BEAMX',   name:'Beam (formerly Merit Circle)', cat:'Crypto',   shares:11822.5,avgCost:0.0374,  price:0.00246, currency:'EUR', invested:442,    value:29,     pl:-413,   roi:-93.4, divAnn:0,    divYoC:0,    market:'Crypto', platform:'Binance'},
+  {ticker:'JASMY',   name:'JasmyCoin',                   cat:'Crypto',   shares:14357.7,avgCost:0.0109,  price:0.00439, currency:'EUR', invested:157,    value:63,     pl:-94,    roi:-59.9, divAnn:0,    divYoC:0,    market:'Crypto', platform:'Binance'},
+  {ticker:'COTI',    name:'COTI',                        cat:'Crypto',   shares:3067.3, avgCost:0.0693,  price:0.01130, currency:'EUR', invested:213,    value:35,     pl:-178,   roi:-83.6, divAnn:0,    divYoC:0,    market:'Crypto', platform:'Binance'},
   // ─── BITPANDA ────────────────────────────────────────────────────────────
   // ETH: Bitpanda, 0.524sh €1.180.00 (13/10/2026) — "Available on Earn"
   {ticker:'ETH (BP)', name:'Ethereum (Bitpanda Earn)',    cat:'Crypto',   shares:0.52523507,avgCost:1065,  price:1778,    currency:'EUR', invested:559,    value:934,    pl:375,    roi:67.1,  divAnn:0,    divYoC:0,    market:'Crypto', platform:'Bitpanda', staked:true},
@@ -4897,20 +4883,14 @@ const holdings = [
   {ticker:'GAS',       name:'GAS (NEO)',                    cat:'Crypto',   shares:0.589,  avgCost:0.00,    price:1.206,   currency:'EUR', invested:0,      value:1,      pl:0,      roi:0,     divAnn:0,    divYoC:0,    market:'Crypto', platform:'Crypto.com'},
   // STRAX: Crypto.com, 1.289.2sh €0.01 (13/10/2026) — dust
   {ticker:'STRAX',     name:'Stratis (new)',                cat:'Crypto',   shares:1289.2, avgCost:0.00,    price:0.000008,currency:'EUR', invested:0,      value:0,      pl:0,      roi:0,     divAnn:0,    divYoC:0,    market:'Crypto', platform:'Crypto.com'},
-  // MOH: Freedom24 position
-  {ticker:'ΜΟΤΡ',    name:'Motor Oil Hellas',             cat:'Stock',    shares:40,     avgCost:46.25,   price:68.80,   currency:'EUR', invested:1850,   value:2752,   pl:902,    roi:48.8,  divAnn:120,  divYoC:6.49, market:'GR'},
-  // INTC: Freedom24 — small position, price €13.54 ($14.79)
-  {ticker:'INTC',    name:'Intel Corporation',           cat:'Stock-US', shares:6,      avgCost:30.635,  price:61.20,   currency:'EUR', invested:184,    value:367,    pl:183,    roi:99.5,  divAnn:0,    divYoC:0,    market:'US'},
-  // ─── KEM (NBG Securities / Sofi — joint) ────────────────────────────────
-  // ΑΒΑΞ: KEM, 700sh in Piraeus + 1450sh KEM = clarified: Piraeus shows 700sh, KEM holds 1450sh
-  // Using total KEM-only portion: 1450sh (separate from Piraeus direct holdings)
-  {ticker:'ΑΒΑΞ (KEM)',name:'ΑΒΑΞ Κατασκευαστική (KEM)',cat:'Stock',    shares:1450,   avgCost:3.5351,  price:3.415,   currency:'EUR', invested:5126,   value:4952,   pl:-174,   roi:-3.4,  divAnn:94,   divYoC:1.83, market:'GR', kem:true},
-  // ALWN: KEM, 400sh in Piraeus + 145sh KEM = clarified
-  {ticker:'ALWN (KEM)',name:'Allwyn Entertainment AG (KEM)',     cat:'Stock',shares:145,  avgCost:17.7728, price:9.828,   currency:'EUR', invested:2577,   value:1425,   pl:-1152,  roi:-44.7, divAnn:174,  divYoC:6.75, market:'GR', kem:true},
-  // ΑΒΑΞ direct Piraeus (700sh)
-  {ticker:'ΑΒΑΞ',    name:'ΑΒΑΞ Κατασκευαστική',           cat:'Stock', shares:700,   avgCost:3.376,   price:3.415,   currency:'EUR', invested:2363,   value:2391,   pl:27,     roi:1.14,  divAnn:45,   divYoC:1.90, market:'GR'},
-  // ALWN direct Piraeus (404sh = 400+4 αγορά 11/11/2026 @€9.98), avgCost weighted 15.3719
-  {ticker:'ALWN',    name:'Allwyn Entertainment AG',            cat:'Stock', shares:404, avgCost:15.3748, price:9.814,   currency:'EUR', invested:6211,   value:3965,   pl:-2247,  roi:-36.2, divAnn:484,  divYoC:7.79, market:'GR'},
+  {ticker:'ΜΟΤΡ',    name:'Motor Oil Hellas',             cat:'Stock',    shares:40,     avgCost:46.25,   price:68.80,   currency:'EUR', invested:1850,   value:2752,   pl:902,    roi:48.8,  divAnn:120,  divYoC:6.49, market:'GR', platform:'Πειραιώς'},
+  {ticker:'INTC',    name:'Intel Corporation',           cat:'Stock-US', shares:6,      avgCost:30.635,  price:61.20,   currency:'EUR', invested:184,    value:367,    pl:183,    roi:99.5,  divAnn:0,    divYoC:0,    market:'US', platform:'Πειραιώς'},
+  // ─── NBG KEM (Κοινό με Σοφή) ─────────────────────────────────────────────
+  {ticker:'ΑΒΑΞ (KEM)',name:'ΑΒΑΞ Κατασκευαστική (KEM)',cat:'Stock',    shares:1450,   avgCost:3.5351,  price:3.415,   currency:'EUR', invested:5126,   value:4952,   pl:-174,   roi:-3.4,  divAnn:94,   divYoC:1.83, market:'GR', platform:'NBG KEM', kem:true},
+  {ticker:'ALWN (KEM)',name:'Allwyn Entertainment AG (KEM)',     cat:'Stock',shares:145,  avgCost:17.7728, price:9.828,   currency:'EUR', invested:2577,   value:1425,   pl:-1152,  roi:-44.7, divAnn:174,  divYoC:6.75, market:'GR', platform:'NBG KEM', kem:true},
+  // ─── NBG ΠΡΟΣΩΠΙΚΟ ────────────────────────────────────────────────────────
+  {ticker:'ΑΒΑΞ',    name:'ΑΒΑΞ Κατασκευαστική',           cat:'Stock', shares:700,   avgCost:3.376,   price:3.415,   currency:'EUR', invested:2363,   value:2391,   pl:27,     roi:1.14,  divAnn:45,   divYoC:1.90, market:'GR', platform:'Πειραιώς'},
+  {ticker:'ALWN',    name:'Allwyn Entertainment AG',            cat:'Stock', shares:404, avgCost:15.3748, price:9.814,   currency:'EUR', invested:6211,   value:3965,   pl:-2247,  roi:-36.2, divAnn:484,  divYoC:7.79, market:'GR', platform:'Πειραιώς'},
 ];
 
 const manualTickers = ['ΓΕΚΤΕΡΝΑ','ΔΕΗ','AKTR','ΕΤΕ','ΠΕΙΡ','ΑΛΦΑ','ΑΒΑΞ','ALWN','ΜΤΛΝ','CMFC','ΓΕΚ Bond','AKTOR Bond','BYD','VWCE','O.TR','VUAA.TR','AGGG'];
@@ -5158,6 +5138,7 @@ function init() {
   buildSavings();
   buildGoals();
   buildRealestate();
+  buildPlatforms();
   setLastUpdated();
   setTimeout(buildAcharnonPie, 100);
 }
@@ -5901,11 +5882,17 @@ function drawDivYearChart() {
 }
 
 function drawCashPieChart() {
+  // Destroy υπάρχον chart ώστε να ανανεώνεται δυναμικά
+  const existing = Chart.getChart('cashPieChart');
+  if (existing) existing.destroy();
   const ctx = document.getElementById('cashPieChart').getContext('2d');
-  const labels = ['TR Cash','ΜΠΟΥΦ','ΠΕΤΣ','Sav Alpha','Sav NBG'];
-  const vals = [2924.26,10000,10000,10000,10000];
+  // Διαβάζει δυναμικά από getSavings() — ενημερώνεται κάθε φορά που αλλάζουν τα savings
+  const savData = getSavings();
+  const labels = savData.map(s => s.name);
+  const vals = savData.map(s => s.balance);
   const totalCash = vals.reduce((a,b)=>a+b,0);
-  const colors = ['#10b981','#3b82f6','#8b5cf6','#f59e0b','#ef4444'];
+  const colorPalette = ['#10b981','#3b82f6','#8b5cf6','#f59e0b','#ef4444','#06b6d4','#f97316','#a855f7','#84cc16','#ec4899'];
+  const colors = savData.map((_,i) => colorPalette[i % colorPalette.length]);
 
   const cashLabelPlugin = {
     id:'cashDonutLabels',
@@ -5989,6 +5976,137 @@ async function fetchUSAPrices() {
 // ============================================================
 // TABS
 // ============================================================
+// ============================================================
+// PLATFORMS TAB
+// ============================================================
+function buildPlatforms() {
+  // Συγκεντρώνει όλα τα holdings ανά platform
+  const allH = [...holdings];
+  // Προσθήκη manual holdings (METKA, ANTHROPIC κλπ)
+  const storedTx = JSON.parse(localStorage.getItem('vw_tx') || '[]');
+  const savedPrices = JSON.parse(localStorage.getItem('vw_prices') || '{}');
+  storedTx.filter(t=>t.type==='BUY').forEach(t => {
+    if (!allH.find(h=>h.ticker===t.ticker)) {
+      const price = savedPrices[t.ticker] || MANUAL_DEFAULT_PRICES[t.ticker] || (t.qty>0?t.total/t.qty:0);
+      allH.push({
+        ticker:t.ticker, name:t.ticker, cat:'Stock', shares:t.qty||0,
+        avgCost: t.qty>0?t.total/t.qty:0, price, currency:'EUR',
+        invested:t.total||0, value:(t.qty||0)*price,
+        pl:(t.qty||0)*price-(t.total||0), market:'GR',
+        platform: t.platform || 'NBG Προσωπικό'
+      });
+    }
+  });
+
+  // Ομαδοποίηση ανά platform (χρησιμοποιεί platform field ή 'Άγνωστο')
+  const groups = {};
+  allH.forEach(h => {
+    const plt = h.platform || (h.kem ? 'NBG KEM' : 'Πειραιώς');
+    if (!groups[plt]) groups[plt] = [];
+    groups[plt].push(h);
+  });
+
+  // Σειρά εμφάνισης πλατφόρμων
+  const ORDER = ['Πειραιώς','NBG KEM','NBG Προσωπικό','Freedom24','Trade Republic','Binance','Bitpanda','Crypto.com'];
+  const sortedKeys = [...new Set([...ORDER.filter(k=>groups[k]), ...Object.keys(groups).filter(k=>!ORDER.includes(k))])];
+
+  const platformColors = {
+    'Πειραιώς':     '#3b82f6',
+    'NBG KEM':      '#8b5cf6',
+    'NBG Προσωπικό':'#a855f7',
+    'Freedom24':    '#10b981',
+    'Trade Republic':'#f59e0b',
+    'Binance':      '#f97316',
+    'Bitpanda':     '#ef4444',
+    'Crypto.com':   '#06b6d4',
+  };
+
+  // ── KPI cards ──
+  const kpiEl = document.getElementById('platformKPIs');
+  if (!kpiEl) return;
+  kpiEl.innerHTML = sortedKeys.map(plt => {
+    const hs = groups[plt];
+    const inv  = hs.reduce((s,h)=>s+(h.invested||0),0);
+    const val  = hs.reduce((s,h)=>s+(h.value||0),0);
+    const pl   = val - inv;
+    const roi  = inv>0 ? pl/inv*100 : 0;
+    const col  = platformColors[plt] || '#94a3b8';
+    const plColor = pl>=0?'var(--green)':'var(--red)';
+    return `<div style="background:var(--bg-secondary);border:1px solid var(--border);border-left:3px solid ${col};border-radius:10px;padding:14px 16px;">
+      <div style="font-size:11px;font-weight:700;color:${col};text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">${plt}</div>
+      <div style="font-size:18px;font-weight:800;color:var(--text-primary);">${fmtEur(val)}</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Επενδυμένο: ${fmtEur(inv)}</div>
+      <div style="font-size:13px;font-weight:700;color:${plColor};margin-top:4px;">${pl>=0?'+':''}${fmtEur(pl)} (${pl>=0?'+':''}${fmt(roi,1)}%)</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${hs.length} θέσεις</div>
+    </div>`;
+  }).join('');
+
+  // ── Grand total ──
+  const gtEl = document.getElementById('platformGrandTotal');
+  const totalInv = allH.reduce((s,h)=>s+(h.invested||0),0);
+  const totalVal = allH.reduce((s,h)=>s+(h.value||0),0);
+  const totalPL  = totalVal - totalInv;
+  const totalROI = totalInv>0?totalPL/totalInv*100:0;
+  if (gtEl) gtEl.innerHTML = `
+    <span style="font-size:13px;font-weight:700;color:var(--text-muted);">ΣΥΝΟΛΟ ΧΑΡΤΟΦΥΛΑΚΙΟΥ</span>
+    <span style="font-size:16px;font-weight:800;color:var(--text-primary);">Αξία: ${fmtEur(totalVal)}</span>
+    <span style="font-size:14px;color:var(--text-muted);">Επενδυμένο: ${fmtEur(totalInv)}</span>
+    <span style="font-size:16px;font-weight:800;color:${totalPL>=0?'var(--green)':'var(--red)'};">${totalPL>=0?'+':''}${fmtEur(totalPL)} (${totalPL>=0?'+':''}${fmt(totalROI,1)}%)</span>
+  `;
+
+  // ── Per-platform tables ──
+  const tablesEl = document.getElementById('platformTables');
+  if (!tablesEl) return;
+  tablesEl.innerHTML = sortedKeys.map(plt => {
+    const hs = groups[plt];
+    const inv = hs.reduce((s,h)=>s+(h.invested||0),0);
+    const val = hs.reduce((s,h)=>s+(h.value||0),0);
+    const pl  = val - inv;
+    const roi = inv>0?pl/inv*100:0;
+    const col = platformColors[plt] || '#94a3b8';
+    const rows = hs.map(h => {
+      const hpl = h.value - h.invested;
+      const pc = h.invested>0?hpl/h.invested*100:0;
+      const plc = hpl>=0?'var(--green)':'var(--red)';
+      return `<tr>
+        <td><span class="ticker">${h.ticker}</span></td>
+        <td style="color:var(--text-muted);font-size:12px;">${h.name}</td>
+        <td style="color:var(--text-muted);">${h.cat||'—'}</td>
+        <td class="num">${fmtEur(h.invested)}</td>
+        <td class="num">${fmtEur(h.value)}</td>
+        <td class="num" style="color:${plc};font-weight:600;">${hpl>=0?'+':''}${fmtEur(hpl)}</td>
+        <td class="num" style="color:${plc};">${pc>=0?'+':''}${fmt(pc,1)}%</td>
+      </tr>`;
+    }).join('');
+    return `<div style="margin-bottom:28px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid ${col};">
+        <span style="font-size:15px;font-weight:800;color:${col};">${plt}</span>
+        <span style="font-size:13px;color:var(--text-muted);">${hs.length} θέσεις</span>
+        <span style="margin-left:auto;font-size:13px;">Αξία: <strong>${fmtEur(val)}</strong></span>
+        <span style="font-size:13px;">Κόστος: <strong>${fmtEur(inv)}</strong></span>
+        <span style="font-size:13px;font-weight:700;color:${pl>=0?'var(--green)':'var(--red)'};">${pl>=0?'+':''}${fmtEur(pl)} / ${pl>=0?'+':''}${fmt(roi,1)}%</span>
+      </div>
+      <div class="table-wrap">
+        <table class="holdings-table">
+          <thead><tr>
+            <th>Ticker</th><th>Όνομα</th><th>Κατηγορία</th>
+            <th class="num">Επενδυμένο</th><th class="num">Αξία</th>
+            <th class="num">Κέρδος/Ζημιά</th><th class="num">ROI%</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr style="font-weight:700;border-top:2px solid var(--border);">
+            <td colspan="3">Σύνολο ${plt}</td>
+            <td class="num">${fmtEur(inv)}</td>
+            <td class="num">${fmtEur(val)}</td>
+            <td class="num" style="color:${pl>=0?'var(--green)':'var(--red)'};">${pl>=0?'+':''}${fmtEur(pl)}</td>
+            <td class="num" style="color:${pl>=0?'var(--green)':'var(--red)'};">${pl>=0?'+':''}${fmt(roi,1)}%</td>
+          </tr></tfoot>
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+}
+
 function showTab(id, el) {
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
@@ -5997,6 +6115,7 @@ function showTab(id, el) {
   const btn = el || document.querySelector(`.tab-btn[onclick*="'${id}'"]`);
   if(btn) btn.classList.add('active');
   else if(event && event.target) event.target.classList.add('active');
+  if(id === 'platforms') buildPlatforms();
 }
 
 // ============================================================
@@ -6223,12 +6342,14 @@ function buildSavings() {
   tbody.innerHTML = data.map(a => `
     <tr>
       <td><strong>${a.name}</strong></td>
-      <td><input type="number" value="${a.balance}" step="any"
+      <td><input type="text" value="${fmt(a.balance)}"
         style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);padding:5px 8px;border-radius:5px;width:110px;font-size:13px;text-align:right;"
-        onchange="updateSavRow(${a.id},this.value,'balance')"></td>
-      <td><input type="number" value="${a.rate}" step="any"
+        onfocus="this.value=this.value.replace(/\\./g,'').replace(',','.')"
+        onblur="this.value=fmt(parseFloat(this.value.replace(',','.').replace(/\\./g,''))||0)"
+        onchange="updateSavRow(${a.id},parseFloat(this.value.replace(/\\./g,'').replace(',','.'))||0,'balance')"></td>
+      <td><input type="text" value="${a.rate}"
         style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);padding:5px 8px;border-radius:5px;width:70px;font-size:13px;text-align:right;"
-        onchange="updateSavRow(${a.id},this.value,'rate')" placeholder="0"></td>
+        onchange="updateSavRow(${a.id},parseFloat(this.value.replace(',','.'))||0,'rate')" placeholder="0"></td>
       <td style="font-size:12px;color:var(--text-muted);">${a.purpose}</td>
       <td><button onclick="deleteSavAccount(${a.id})" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;" title="Διαγραφή">🗑</button></td>
     </tr>
@@ -6248,7 +6369,7 @@ function buildSavings() {
 function updateSavRow(id, val, field) {
   const data = getSavings();
   const acc = data.find(a=>a.id===id);
-  if (acc) acc[field] = parseFloat(val) || 0;
+  if (acc) acc[field] = typeof val === 'number' ? val : (parseFloat(val) || 0);
   localStorage.setItem('vw_savings', JSON.stringify(data));
   // Ανανέωση συνόλου και KPIs αμέσως
   const total = data.reduce((s,a)=>s+a.balance,0);
@@ -6267,6 +6388,8 @@ function updateSavRow(id, val, field) {
       if (td) td.textContent = '€' + fmt(total);
     }
   }
+  // Ανανέωση πίτας και KPI αμέσως — δεν χρειάζεται να πατηθεί "Αποθήκευση"
+  drawCashPieChart();
 }
 function saveSavings() {
   const now = new Date().toLocaleDateString('el-GR');
