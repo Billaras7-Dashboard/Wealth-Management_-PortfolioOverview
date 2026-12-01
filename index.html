@@ -560,11 +560,13 @@
         <label style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Ισοτιμία EUR/USD</label>
         <input type="number" id="eurUsdRate" step="0.001" value="1.110" style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--gold);padding:7px 12px;border-radius:6px;font-size:14px;font-weight:700;width:110px;" onchange="recalc()">
       </div>
-      <div style="margin-top:16px;">
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <button class="btn-update" onclick="applyAllPrices()">✅ Εφαρμογή &amp; Ενημέρωση</button>
-        <button onclick="clearSavedPrices()" style="background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:8px 14px;border-radius:6px;cursor:pointer;font-size:12px;margin-left:8px;">🔄 Reset</button>
+        <button id="autoFetchBtn" onclick="autoFetchPrices()" style="background:linear-gradient(135deg,#3b82f6,#8b5cf6);border:none;color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:700;">🔄 Auto-Fetch Τιμών</button>
+        <button onclick="clearSavedPrices()" style="background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:8px 14px;border-radius:6px;cursor:pointer;font-size:12px;">🗑️ Reset</button>
       </div>
-      <div id="pricesLastSaved" style="font-size:12px;color:var(--accent);margin-top:16px;font-weight:600;">📅 Τελευταία ενημέρωση: 2026-11-25 | EUR/USD: 1.090</div>
+      <div id="autoFetchStatus" style="font-size:12px;color:var(--text-muted);margin-top:8px;min-height:18px;"></div>
+      <div id="pricesLastSaved" style="font-size:12px;color:var(--accent);margin-top:8px;font-weight:600;">📅 Τελευταία ενημέρωση: 2026-11-25 | EUR/USD: 1.090</div>
     </div>
   </div>
 
@@ -874,8 +876,12 @@
         <div class="pc-ticker">ΓΕΚ Bond <span style="font-size:9px;color:var(--text-muted);font-weight:400;">EUR</span></div>
         <div class="pc-name" title="ΓΕΚ ΤΕΡΝΑ Ομόλογο 7×€1000">ΓΕΚ ΤΕΡΝΑ Ομόλογο 7×€1000</div>
         <div class="pc-row">
-          <span class="pc-label">Τιμή Αγοράς (σταθερή)</span>
+          <span class="pc-label">Τιμή / τεμάχιο (σταθερή)</span>
           <span style="font-size:15px;font-weight:800;color:#5eead4;">€1.000,00</span>
+        </div>
+        <div class="pc-row" style="margin-top:4px;">
+          <span class="pc-label" style="font-size:11px;">Συνολικό Κεφάλαιο (7×€1.000)</span>
+          <span style="font-size:15px;font-weight:800;color:#5eead4;">€7.000,00</span>
         </div>
         <div class="pc-row" style="margin-top:4px;">
           <span style="font-size:10px;color:var(--text-muted);">🔒 Ομόλογο — τιμή αγοράς fixed</span>
@@ -898,8 +904,12 @@
         <div class="pc-ticker">AKTOR Bond <span style="font-size:9px;color:var(--text-muted);font-weight:400;">EUR</span></div>
         <div class="pc-name" title="ΑΚΤΩΡ Ομόλογο 4×€1000">ΑΚΤΩΡ Ομόλογο 4×€1000</div>
         <div class="pc-row">
-          <span class="pc-label">Τιμή Αγοράς (σταθερή)</span>
+          <span class="pc-label">Τιμή / τεμάχιο (σταθερή)</span>
           <span style="font-size:15px;font-weight:800;color:#5eead4;">€1.000,00</span>
+        </div>
+        <div class="pc-row" style="margin-top:4px;">
+          <span class="pc-label" style="font-size:11px;">Συνολικό Κεφάλαιο (4×€1.000)</span>
+          <span style="font-size:15px;font-weight:800;color:#5eead4;">€4.000,00</span>
         </div>
         <div class="pc-row" style="margin-top:4px;">
           <span style="font-size:10px;color:var(--text-muted);">🔒 Ομόλογο — τιμή αγοράς fixed</span>
@@ -5045,8 +5055,8 @@ let eurUsd = 1.110;
 
 // Default manual transactions — used as fallback when localStorage is empty
 const DEFAULT_TX = [
-  { type:'BUY', ticker:'METKA',        qty:148,  total:1480.00, date:'2026-11-25', note:'IPO METKA' },
-  { type:'BUY', ticker:'ANTHROPIC AI', qty:25,   total:1789.50, date:'2026-11-25', note:'Trade Republic' },
+  { type:'BUY', ticker:'METKA',        qty:148,  total:1480.00, date:'2026-11-25', note:'IPO METKA',       platform:'NBG Προσωπικό' },
+  { type:'BUY', ticker:'ANTHROPIC AI', qty:25,   total:1789.50, date:'2026-11-25', note:'Trade Republic',  platform:'Trade Republic' },
 ];
 
 // Inject manual BUY transactions into holdings so they appear everywhere
@@ -5143,9 +5153,12 @@ function init() {
   setTimeout(buildAcharnonPie, 100);
 }
 
+function fmtDateTime(d) {
+  return d.toLocaleDateString('el-GR') + ' ' + d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});
+}
 function setLastUpdated() {
   const now = new Date();
-  document.getElementById('lastUpdated').textContent = 'Ενημέρωση: ' + now.toLocaleDateString('el-GR') + ' ' + now.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('lastUpdated').textContent = 'Ενημέρωση: ' + fmtDateTime(now);
 }
 
 // ============================================================
@@ -5335,9 +5348,11 @@ function applyAllPrices() {
   // update date display
   const pdEl = document.getElementById('priceDate');
   const dateStr = pdEl ? pdEl.value : new Date().toISOString().split('T')[0];
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});
   const savedEl = document.getElementById('pricesLastSaved');
-  if(savedEl) savedEl.textContent = '✅ Αποθηκεύτηκε: '+dateStr+' | EUR/USD: '+eurUsd.toFixed(3);
-  document.getElementById('lastUpdated').textContent = 'Ενημέρωση: '+dateStr+' (χειροκίνητη)';
+  if(savedEl) savedEl.textContent = '✅ Αποθηκεύτηκε: '+dateStr+' '+timeStr+' | EUR/USD: '+eurUsd.toFixed(3);
+  document.getElementById('lastUpdated').textContent = 'Ενημέρωση: '+dateStr+' '+timeStr;
   showNotification('✅ Τιμές ενημερώθηκαν! '+dateStr);
   // ── SAVE TO localStorage ──
   try {
@@ -5346,6 +5361,7 @@ function applyAllPrices() {
     localStorage.setItem('vw_prices', JSON.stringify(priceMap));
     localStorage.setItem('vw_eurUsd', eurUsd.toString());
     localStorage.setItem('vw_priceDate', dateStr);
+    localStorage.setItem('vw_priceTime', new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}));
   } catch(e) {}
   // rebuild price pl badges
   buildPricesTab();
@@ -5381,8 +5397,9 @@ function loadSavedPrices() {
       const pdEl = document.getElementById('priceDate');
       if(pdEl) pdEl.value = savedDate;
       const savedEl = document.getElementById('pricesLastSaved');
-      if(savedEl) savedEl.textContent = '📅 Τελευταία ενημέρωση: '+savedDate+' | EUR/USD: '+eurUsd.toFixed(3);
-      document.getElementById('lastUpdated').textContent = 'Ενημέρωση: '+savedDate+' (αποθηκευμένη)';
+      const savedTime = localStorage.getItem('vw_priceTime') || '';
+      if(savedEl) savedEl.textContent = '📅 Τελευταία ενημέρωση: '+savedDate+(savedTime?' '+savedTime:'')+' | EUR/USD: '+eurUsd.toFixed(3);
+      document.getElementById('lastUpdated').textContent = 'Ενημέρωση: '+savedDate+(savedTime?' '+savedTime:'');
     }
   } catch(e) {}
 }
@@ -5393,6 +5410,188 @@ function applyManualPrice(ticker, val) {
 
 function saveManualPrices() {
   applyAllPrices();
+}
+
+// ============================================================
+// AUTO-FETCH PRICES
+// ============================================================
+
+// Mapping: ticker → Yahoo Finance symbol
+// US stocks & international ETFs → Yahoo Finance
+const YAHOO_MAP = {
+  'NVDA':'NVDA','MSFT':'MSFT','BABA':'BABA','META':'META','AMZN':'AMZN',
+  'SOFI':'SOFI','INTC':'INTC','C':'C','SCHD':'SCHD','FCX':'FCX','TDOC':'TDOC',
+  'VUAA':'VUAA.L','VWCE':'VWCE.DE','O.TR':'O','AGGG':'AGGG.L',
+  'BYD':'1211.HK','VUAA.TR':'VUAA.L',
+};
+
+// Greek stocks → capital.gr (ticker as it appears on the site)
+// capital.gr URL: https://www.capital.gr/finance/ticker/ΓΕΚΤΕΡΝΑ
+const CAPITAL_GR_MAP = {
+  'ΓΕΚΤΕΡΝΑ':'GEKTERNA','ΔΕΗ':'PPC','AKTR':'AKTR',
+  'ΕΤΕ':'ETE','ΠΕΙΡ':'TPEIR','ΑΛΦΑ':'ALPHA',
+  'ΑΒΑΞ':'AVAX','ALWN':'ALWN','ΜΤΛΝ':'MYTIL','CMFC':'CMGI',
+  'ΜΟΤΡ':'MOH','METKA':'METKA'
+};
+
+// Mapping: crypto ticker → Coinbase coin ID
+const COINBASE_MAP = {
+  'ETH':'ETH','ETH (BP)':'ETH','ETH (CDC)':'ETH',
+  'ADA':'ADA','ADA (BP)':'ADA','ADA (CDC)':'ADA',
+  'SOL':'SOL','WBETH':'ETH',
+  'MANA':'MANA','BEAMX':'BEAM','JASMY':'JASMY','COTI':'COTI',
+  'XRP (BP)':'XRP','NEO':'NEO','NEO (CDC)':'NEO',
+  'SHIB':'SHIB','FLOKI':'FLOKI','GAS':'GAS','STRAX':'STRAX',
+  'SYN':'SYN','POL':'POL'
+};
+
+// Status indicator helper
+function setFetchStatus(msg, color) {
+  const el = document.getElementById('autoFetchStatus');
+  if(el) { el.textContent = msg; el.style.color = color || 'var(--text-muted)'; }
+}
+
+async function fetchCapitalGrPrice(symbol) {
+  // capital.gr stock page — parse last price from meta or JSON-LD
+  const url = `https://www.capital.gr/finance/ticker/${symbol}`;
+  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+  const r = await fetch(proxyUrl, {signal: AbortSignal.timeout(10000)});
+  const html = await r.text();
+  // Try JSON-LD structured data first
+  const jldMatch = html.match(/"price"\s*:\s*"?([\d.,]+)"?/);
+  if(jldMatch) {
+    const p = parseFloat(jldMatch[1].replace(',','.'));
+    if(p > 0) return p;
+  }
+  // Fallback: look for meta property price or og:description with price pattern
+  const metaMatch = html.match(/class="[^"]*last-price[^"]*"[^>]*>\s*([0-9]+[.,][0-9]+)/i)
+    || html.match(/data-last[^>]*>\s*([0-9]+[.,][0-9]+)/i)
+    || html.match(/"lastPrice"\s*:\s*([\d.]+)/i)
+    || html.match(/Τελευταία[^0-9]*([0-9]+[.,][0-9]+)/i);
+  if(metaMatch) {
+    const p = parseFloat(metaMatch[1].replace(',','.'));
+    if(p > 0) return p;
+  }
+  return null;
+}
+
+async function fetchYahooPrice(symbol) {
+  // Uses Yahoo Finance v8 API (no key needed, CORS-friendly via proxy)
+  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/'+symbol+'?interval=1d&range=1d')}`;
+  const r = await fetch(proxyUrl, {signal: AbortSignal.timeout(8000)});
+  const data = await r.json();
+  const price = data?.chart?.result?.[0]?.meta?.regularMarketPrice;
+  return price ? parseFloat(price) : null;
+}
+
+async function fetchCoinbasePrice(coin) {
+  const r = await fetch(`https://api.coinbase.com/v2/prices/${coin}-EUR/spot`, {signal: AbortSignal.timeout(6000)});
+  const data = await r.json();
+  return data?.data?.amount ? parseFloat(data.data.amount) : null;
+}
+
+async function autoFetchPrices() {
+  const btn = document.getElementById('autoFetchBtn');
+  if(btn) { btn.disabled = true; btn.textContent = '⏳ Φορτώνει...'; }
+  setFetchStatus('🔄 Ανάκτηση τιμών...', 'var(--text-muted)');
+
+  let fetched = 0, failed = 0;
+  const results = {};
+
+  // ── 0. EUR/USD rate via Frankfurter API (ECB data, free, no key) ──
+  try {
+    setFetchStatus('🔄 EUR/USD ισοτιμία...', 'var(--text-muted)');
+    const r = await fetch('https://api.frankfurter.app/latest?from=EUR&to=USD', {signal: AbortSignal.timeout(6000)});
+    const data = await r.json();
+    const rate = data?.rates?.USD;
+    if(rate) {
+      eurUsd = parseFloat(rate);
+      const ruEl = document.getElementById('eurUsdRate');
+      if(ruEl) ruEl.value = eurUsd.toFixed(3);
+      localStorage.setItem('vw_eurUsd', eurUsd.toString());
+      fetched++;
+    }
+  } catch(e) { failed++; }
+
+  // ── 1. CRYPTO via Coinbase (EUR directly) ──
+  const cryptoDone = new Set();
+  for(const [ticker, coin] of Object.entries(COINBASE_MAP)) {
+    if(cryptoDone.has(coin)) {
+      // Reuse already fetched price for same coin
+      if(results[coin] !== undefined) {
+        results[ticker] = results[coin];
+        fetched++;
+      }
+      continue;
+    }
+    try {
+      const price = await fetchCoinbasePrice(coin);
+      if(price) {
+        results[ticker] = price;
+        results[coin] = price; // cache for duplicates
+        cryptoDone.add(coin);
+        fetched++;
+      } else { failed++; }
+    } catch(e) { failed++; }
+  }
+
+  // ── 2. Greek stocks via capital.gr ──
+  for(const [ticker, symbol] of Object.entries(CAPITAL_GR_MAP)) {
+    try {
+      setFetchStatus(`🔄 capital.gr: ${ticker}...`, 'var(--text-muted)');
+      const price = await fetchCapitalGrPrice(symbol);
+      if(price) { results[ticker] = price; fetched++; }
+      else { failed++; }
+    } catch(e) { failed++; }
+  }
+
+  // ── 3. Stocks & ETFs via Yahoo Finance ──
+  // Collect unique Yahoo symbols needed
+  const yahooFetched = {};
+  for(const [ticker, symbol] of Object.entries(YAHOO_MAP)) {
+    if(yahooFetched[symbol] !== undefined) {
+      // Already fetched this Yahoo symbol — reuse
+      if(yahooFetched[symbol] !== null) {
+        results[ticker] = yahooFetched[symbol];
+        fetched++;
+      }
+      continue;
+    }
+    try {
+      const price = await fetchYahooPrice(symbol);
+      yahooFetched[symbol] = price;
+      if(price) {
+        results[ticker] = price;
+        fetched++;
+        // For US stocks, convert USD → EUR
+        const h = holdings.find(h=>h.ticker===ticker);
+        if(h && h.currency==='USD') {
+          results[ticker] = price / (eurUsd||1.11);
+        }
+      } else { failed++; }
+    } catch(e) { yahooFetched[symbol] = null; failed++; }
+  }
+
+  // ── 3. Apply fetched prices ──
+  let applied = 0;
+  for(const [ticker, price] of Object.entries(results)) {
+    if(price && price > 0) {
+      applyPrice(ticker, price);
+      applied++;
+    }
+  }
+
+  // ── 4. Save & refresh ──
+  if(applied > 0) {
+    applyAllPrices();
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});
+    setFetchStatus(`✅ Ενημερώθηκαν ${applied} τιμές στις ${timeStr}${failed>0?' · '+failed+' απέτυχαν':''}`, 'var(--green)');
+  } else {
+    setFetchStatus(`⚠️ Δεν ανακτήθηκαν τιμές (${failed} σφάλματα)`, '#f59e0b');
+  }
+
+  if(btn) { btn.disabled = false; btn.textContent = '🔄 Auto-Fetch Τιμών'; }
 }
 
 // ============================================================
