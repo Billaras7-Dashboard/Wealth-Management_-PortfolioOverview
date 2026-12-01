@@ -5418,31 +5418,30 @@ function saveManualPrices() {
 
 // Mapping: ticker → Yahoo Finance symbol
 // US stocks & international ETFs → Yahoo Finance
+// All stocks & ETFs → Yahoo Finance (US + Greek .AT + EU ETFs)
 const YAHOO_MAP = {
+  // US stocks
   'NVDA':'NVDA','MSFT':'MSFT','BABA':'BABA','META':'META','AMZN':'AMZN',
   'SOFI':'SOFI','INTC':'INTC','C':'C','SCHD':'SCHD','FCX':'FCX','TDOC':'TDOC',
+  // ETFs
   'VUAA':'VUAA.L','VWCE':'VWCE.DE','O.TR':'O','AGGG':'AGGG.L',
   'BYD':'1211.HK','VUAA.TR':'VUAA.L',
+  // Greek stocks (ATHEX)
+  'ΓΕΚΤΕΡΝΑ':'GEKTERNA.AT','ΔΕΗ':'PPC.AT','AKTR':'AKTR.AT',
+  'ΕΤΕ':'ETE.AT','ΠΕΙΡ':'TPEIR.AT','ΑΛΦΑ':'ALPHA.AT',
+  'ΑΒΑΞ':'AVAX.AT','ALWN':'ALWN.AT','ΜΤΛΝ':'MYTIL.AT','CMFC':'CMGI.AT',
+  'ΜΟΤΡ':'MOH.AT','METKA':'METKA.AT'
 };
 
-// Greek stocks → capital.gr (ticker as it appears on the site)
-// capital.gr URL: https://www.capital.gr/finance/ticker/ΓΕΚΤΕΡΝΑ
-const CAPITAL_GR_MAP = {
-  'ΓΕΚΤΕΡΝΑ':'GEKTERNA','ΔΕΗ':'PPC','AKTR':'AKTR',
-  'ΕΤΕ':'ETE','ΠΕΙΡ':'TPEIR','ΑΛΦΑ':'ALPHA',
-  'ΑΒΑΞ':'AVAX','ALWN':'ALWN','ΜΤΛΝ':'MYTIL','CMFC':'CMGI',
-  'ΜΟΤΡ':'MOH','METKA':'METKA'
-};
-
-// Mapping: crypto ticker → Coinbase coin ID
-const COINBASE_MAP = {
-  'ETH':'ETH','ETH (BP)':'ETH','ETH (CDC)':'ETH',
-  'ADA':'ADA','ADA (BP)':'ADA','ADA (CDC)':'ADA',
-  'SOL':'SOL','WBETH':'ETH',
-  'MANA':'MANA','BEAMX':'BEAM','JASMY':'JASMY','COTI':'COTI',
-  'XRP (BP)':'XRP','NEO':'NEO','NEO (CDC)':'NEO',
-  'SHIB':'SHIB','FLOKI':'FLOKI','GAS':'GAS','STRAX':'STRAX',
-  'SYN':'SYN','POL':'POL'
+// Crypto → CoinGecko simple price API (CORS-free, no key needed)
+const COINGECKO_MAP = {
+  'ETH':'ethereum','ETH (BP)':'ethereum','ETH (CDC)':'ethereum','WBETH':'ethereum',
+  'ADA':'cardano','ADA (BP)':'cardano','ADA (CDC)':'cardano',
+  'SOL':'solana',
+  'MANA':'decentraland','BEAMX':'beam-2','JASMY':'jasmycoin','COTI':'coti',
+  'XRP (BP)':'ripple','NEO':'neo','NEO (CDC)':'neo',
+  'SHIB':'shiba-inu','FLOKI':'floki','POL':'matic-network',
+  'SYN':'synapse-2','GAS':'gas','STRAX':'stratis'
 };
 
 // Status indicator helper
@@ -5451,43 +5450,21 @@ function setFetchStatus(msg, color) {
   if(el) { el.textContent = msg; el.style.color = color || 'var(--text-muted)'; }
 }
 
-async function fetchCapitalGrPrice(symbol) {
-  // capital.gr stock page — parse last price from meta or JSON-LD
-  const url = `https://www.capital.gr/finance/ticker/${symbol}`;
-  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-  const r = await fetch(proxyUrl, {signal: AbortSignal.timeout(10000)});
-  const html = await r.text();
-  // Try JSON-LD structured data first
-  const jldMatch = html.match(/"price"\s*:\s*"?([\d.,]+)"?/);
-  if(jldMatch) {
-    const p = parseFloat(jldMatch[1].replace(',','.'));
-    if(p > 0) return p;
-  }
-  // Fallback: look for meta property price or og:description with price pattern
-  const metaMatch = html.match(/class="[^"]*last-price[^"]*"[^>]*>\s*([0-9]+[.,][0-9]+)/i)
-    || html.match(/data-last[^>]*>\s*([0-9]+[.,][0-9]+)/i)
-    || html.match(/"lastPrice"\s*:\s*([\d.]+)/i)
-    || html.match(/Τελευταία[^0-9]*([0-9]+[.,][0-9]+)/i);
-  if(metaMatch) {
-    const p = parseFloat(metaMatch[1].replace(',','.'));
-    if(p > 0) return p;
-  }
-  return null;
-}
-
 async function fetchYahooPrice(symbol) {
-  // Uses Yahoo Finance v8 API (no key needed, CORS-friendly via proxy)
   const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/'+symbol+'?interval=1d&range=1d')}`;
-  const r = await fetch(proxyUrl, {signal: AbortSignal.timeout(8000)});
+  const r = await fetch(proxyUrl, {signal: AbortSignal.timeout(10000)});
   const data = await r.json();
   const price = data?.chart?.result?.[0]?.meta?.regularMarketPrice;
   return price ? parseFloat(price) : null;
 }
 
-async function fetchCoinbasePrice(coin) {
-  const r = await fetch(`https://api.coinbase.com/v2/prices/${coin}-EUR/spot`, {signal: AbortSignal.timeout(6000)});
+// CoinGecko batch fetch — gets all coins in ONE request (no key, CORS-free)
+async function fetchCoinGeckoPrices(coinIds) {
+  const ids = [...new Set(coinIds)].join(',');
+  const url = `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=eur`;
+  const r = await fetch(url, {signal: AbortSignal.timeout(10000)});
   const data = await r.json();
-  return data?.data?.amount ? parseFloat(data.data.amount) : null;
+  return data; // { ethereum: { eur: 2345.67 }, ... }
 }
 
 async function autoFetchPrices() {
@@ -5513,62 +5490,38 @@ async function autoFetchPrices() {
     }
   } catch(e) { failed++; }
 
-  // ── 1. CRYPTO via Coinbase (EUR directly) ──
-  const cryptoDone = new Set();
-  for(const [ticker, coin] of Object.entries(COINBASE_MAP)) {
-    if(cryptoDone.has(coin)) {
-      // Reuse already fetched price for same coin
-      if(results[coin] !== undefined) {
-        results[ticker] = results[coin];
-        fetched++;
-      }
-      continue;
-    }
-    try {
-      const price = await fetchCoinbasePrice(coin);
-      if(price) {
-        results[ticker] = price;
-        results[coin] = price; // cache for duplicates
-        cryptoDone.add(coin);
-        fetched++;
-      } else { failed++; }
-    } catch(e) { failed++; }
-  }
-
-  // ── 2. Greek stocks via capital.gr ──
-  for(const [ticker, symbol] of Object.entries(CAPITAL_GR_MAP)) {
-    try {
-      setFetchStatus(`🔄 capital.gr: ${ticker}...`, 'var(--text-muted)');
-      const price = await fetchCapitalGrPrice(symbol);
-      if(price) { results[ticker] = price; fetched++; }
+  // ── 1. CRYPTO via CoinGecko batch (one request, CORS-free, EUR direct) ──
+  try {
+    setFetchStatus('🔄 Crypto τιμές (CoinGecko)...', 'var(--text-muted)');
+    const coinIds = Object.values(COINGECKO_MAP);
+    const cgData = await fetchCoinGeckoPrices(coinIds);
+    for(const [ticker, coinId] of Object.entries(COINGECKO_MAP)) {
+      const price = cgData?.[coinId]?.eur;
+      if(price && price > 0) { results[ticker] = price; fetched++; }
       else { failed++; }
-    } catch(e) { failed++; }
-  }
+    }
+  } catch(e) { failed += Object.keys(COINGECKO_MAP).length; }
 
-  // ── 3. Stocks & ETFs via Yahoo Finance ──
-  // Collect unique Yahoo symbols needed
+  // ── 2. Stocks & ETFs (US + Greek .AT + EU) via Yahoo Finance ──
   const yahooFetched = {};
+  let yahooCount = 0;
+  const yahooTotal = Object.keys(YAHOO_MAP).length;
   for(const [ticker, symbol] of Object.entries(YAHOO_MAP)) {
+    yahooCount++;
+    setFetchStatus(`🔄 Yahoo: ${ticker} (${yahooCount}/${yahooTotal})...`, 'var(--text-muted)');
     if(yahooFetched[symbol] !== undefined) {
-      // Already fetched this Yahoo symbol — reuse
-      if(yahooFetched[symbol] !== null) {
-        results[ticker] = yahooFetched[symbol];
-        fetched++;
-      }
+      if(yahooFetched[symbol] !== null) { results[ticker] = yahooFetched[symbol]; fetched++; }
       continue;
     }
     try {
       const price = await fetchYahooPrice(symbol);
       yahooFetched[symbol] = price;
-      if(price) {
-        results[ticker] = price;
-        fetched++;
-        // For US stocks, convert USD → EUR
+      if(price && price > 0) {
+        // US stocks come in USD → convert to EUR
         const h = holdings.find(h=>h.ticker===ticker);
-        if(h && h.currency==='USD') {
-          results[ticker] = price / (eurUsd||1.11);
-        }
-      } else { failed++; }
+        results[ticker] = (h && h.currency==='USD') ? price / (eurUsd||1.11) : price;
+        fetched++;
+      } else { yahooFetched[symbol] = null; failed++; }
     } catch(e) { yahooFetched[symbol] = null; failed++; }
   }
 
