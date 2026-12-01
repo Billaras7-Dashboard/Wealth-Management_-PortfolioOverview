@@ -287,6 +287,7 @@
     <span class="last-updated" id="lastUpdated">Ενημέρωση: 30/11/2026 02:23 μ.μ.</span>
     <button class="btn-sm" onclick="showTab('prices')">💹 Τιμές</button>
     <button class="btn-sm" onclick="backupAll()" title="Εξαγωγή backup σε JSON + HTML + Excel">💾 Backup</button>
+    <button class="btn-sm" onclick="runSelfTest()" title="Self-test: ελέγχει όλα τα tabs, τιμές και αθροίσματα" style="background:#7c3aed;">🧪 Self-Test</button>
     <button class="btn-update" onclick="applyAllPrices()">✅ Εφαρμογή τιμών</button>
   </div>
 </div>
@@ -5120,6 +5121,11 @@ function updateBondCumulatives() {
 }
 
 function init() {
+  // Αν δεν υπάρχει vw_tx στο localStorage, seed με DEFAULT_TX
+  // ώστε METKA + ANTHROPIC να εμφανίζονται ακόμα και μετά τη 1η συναλλαγή
+  if (!localStorage.getItem('vw_tx')) {
+    localStorage.setItem('vw_tx', JSON.stringify(DEFAULT_TX));
+  }
   // Set today's date in the price date input
   const today = new Date().toISOString().split('T')[0];
   const pdEl = document.getElementById('priceDate');
@@ -5128,9 +5134,15 @@ function init() {
   if(ruEl) { ruEl.value = eurUsd; ruEl.addEventListener('change', () => { eurUsd = parseFloat(ruEl.value)||1.11; recalc(); }); }
   injectManualHoldings(); // ← νέα manual αγορές εμφανίζονται παντού
   buildPricesTab();
-  loadSavedPrices();
+  loadSavedPrices();       // 1. Φορτώνει τιμές στο holdings[] από localStorage
+  // 2. Ενημερώνει price inputs από holdings (ώστε applyAllPrices να έχει σωστές τιμές)
+  holdings.forEach(h => {
+    const safeId = 'pc_'+h.ticker.replace(/[^a-zA-Z0-9]/g,'_');
+    const inp = document.getElementById(safeId);
+    if(inp) inp.value = h.price;
+  });
+  recalc();                // 3. Ξανά-υπολογισμός με σωστές τιμές → ενημερώνει KPIs
   updateBondCumulatives();
-  recalc();
   buildTop10();
   buildHoldings();
   syncKEMPrices(); // συγχρονισμός KEM από Current Prices
@@ -6182,16 +6194,25 @@ function saveDiv() {
 // ============================================================
 // SAVINGS (editable, localStorage)
 // ============================================================
+// Αύξησε αυτό κάθε φορά που αλλάζεις DEFAULT_SAVINGS — αναγκάζει reset του localStorage
+const SAVINGS_VERSION = '2026-11-30-v2';
 const DEFAULT_SAVINGS = [
-  { id:1, name:'TR Cash', balance:2910.89, rate:2.75, purpose:'Τοκίζεται' },
-  { id:2, name:'Πειραιώς Cash', balance:3383.38, rate:0, purpose:'Pending απόφαση' },
-  { id:3, name:'Freedom24 Cash', balance:80.60, rate:0, purpose:'USD + EUR' },
-  { id:4, name:'ΜΠΟΥΦ', balance:7000, rate:0, purpose:'Emergency fund' },
-  { id:5, name:'ΠΕΤΣ', balance:11800, rate:0, purpose:'Γενικές αποταμιεύσεις' },
-  { id:6, name:'Sav Alpha Bank', balance:10000, rate:0, purpose:'Αποθεματικό' },
-  { id:7, name:'Sav NBG', balance:10000, rate:0, purpose:'Κοινός / Λειτουργικά' },
+  { id:1, name:'TR Cash',        balance:1200,    rate:2.75, purpose:'Τοκίζεται' },
+  { id:2, name:'Πειραιώς Cash', balance:3383.38, rate:0,    purpose:'Pending απόφαση' },
+  { id:3, name:'Freedom24 Cash',balance:80.60,   rate:0,    purpose:'USD + EUR' },
+  { id:4, name:'ΜΠΟΥΦ',         balance:7000,    rate:0,    purpose:'Emergency fund' },
+  { id:5, name:'ΠΕΤΣ',          balance:11800,   rate:0,    purpose:'Γενικές αποταμιεύσεις' },
+  { id:6, name:'Sav Alpha Bank', balance:10000,  rate:0,    purpose:'Αποθεματικό' },
+  { id:7, name:'Sav NBG',        balance:11000,  rate:0,    purpose:'Κοινός / Λειτουργικά' },
 ];
 function getSavings() {
+  // Αν η version δεν ταιριάζει, κάνε reset με τις νέες DEFAULT_SAVINGS
+  const storedVersion = localStorage.getItem('vw_sav_version');
+  if (storedVersion !== SAVINGS_VERSION) {
+    localStorage.setItem('vw_savings', JSON.stringify(DEFAULT_SAVINGS));
+    localStorage.setItem('vw_sav_version', SAVINGS_VERSION);
+    return DEFAULT_SAVINGS;
+  }
   const s = localStorage.getItem('vw_savings');
   return s ? JSON.parse(s) : DEFAULT_SAVINGS;
 }
@@ -6999,6 +7020,104 @@ function backupAll() {
   const el = document.getElementById(id);
   if (el) el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
 });
+
+// ============================================================
+// SELF-TEST
+// ============================================================
+function runSelfTest() {
+  const results = [];
+  let pass = 0, fail = 0;
+
+  function check(label, condition, detail='') {
+    const ok = !!condition;
+    if(ok) pass++; else fail++;
+    results.push({ ok, label, detail });
+  }
+
+  // 1. Tabs — όλα έχουν περιεχόμενο
+  ['dashboard','prices','holdings','transactions','dividends','kem','savings','allocation','business','realestate','goals','strategy'].forEach(t => {
+    const el = document.getElementById('tab-'+t);
+    check('Tab: '+t, el && el.children.length > 0, el ? el.children.length+' children' : 'MISSING');
+  });
+
+  // 2. Holdings — METKA + ANTHROPIC εμφανίζονται
+  const hBody = document.getElementById('holdingsBody');
+  const hText = hBody ? hBody.innerText : '';
+  check('Holdings: METKA', hText.includes('METKA'));
+  check('Holdings: ANTHROPIC AI', hText.includes('ANTHROPIC'));
+
+  // 3. KEM τιμές — λογικές (ΑΒΑΞ 1-20, ALWN 5-30)
+  const kAbax = parseFloat(document.getElementById('kemABAX')?.value||0);
+  const kAlwn = parseFloat(document.getElementById('kemALWN')?.value||0);
+  check('KEM ΑΒΑΞ τιμή λογική', kAbax > 1 && kAbax < 20, '€'+kAbax);
+  check('KEM ALWN τιμή λογική', kAlwn > 5 && kAlwn < 30, '€'+kAlwn);
+  check('KEM ΑΒΑΞ ≠ ΠΕΙΡ (10.05)', Math.abs(kAbax - 10.05) > 0.5, kAbax === 10.05 ? '❌ ΠΕΙΡ price leaked!' : '€'+kAbax);
+
+  // 4. Savings — total σωστό
+  const savData = getSavings();
+  const savTotal = savData.reduce((s,a)=>s+a.balance,0);
+  const savEl = document.getElementById('sav-total');
+  const savElText = savEl ? savEl.textContent : '';
+  check('Savings: ΜΠΟΥΦ=7000', savData.find(a=>a.name==='ΜΠΟΥΦ')?.balance === 7000, savData.find(a=>a.name==='ΜΠΟΥΦ')?.balance);
+  check('Savings: ΠΕΤΣ=11800', savData.find(a=>a.name==='ΠΕΤΣ')?.balance === 11800, savData.find(a=>a.name==='ΠΕΤΣ')?.balance);
+  check('Savings: TR Cash=1200', savData.find(a=>a.name==='TR Cash')?.balance === 1200, savData.find(a=>a.name==='TR Cash')?.balance);
+  check('Savings: NBG=11000', savData.find(a=>a.name==='Sav NBG')?.balance === 11000, savData.find(a=>a.name==='Sav NBG')?.balance);
+  // Savings sum: έλεγχος ότι displayed = πραγματικό άθροισμα
+  const savDisplayed = parseFloat((savElText||'').replace('€','').replace(/\./g,'').replace(',','.')) || 0;
+  const savDiff = Math.abs(savTotal - savDisplayed);
+  check('Savings sum σωστό', savDiff < 1, 'Calculated: €'+fmt(savTotal,2)+' | Displayed: '+savElText);
+  check('Savings KPI ενημερωμένο', savElText.includes('€'), savElText);
+
+  // 5. Thousands separator — τα κύρια KPIs έχουν τελεία
+  const kpiTotal = document.getElementById('kpi-total')?.textContent||'';
+  check('KPI total έχει . separator', kpiTotal.includes('.'), kpiTotal);
+  const kemTotalEl = document.getElementById('kemTotal')?.textContent||'';
+  check('KEM total έχει . separator', kemTotalEl.includes('.'), kemTotalEl);
+
+  // 6. Charts — canvas στοιχεία υπάρχουν
+  ['pieChart','perfChart','cashPieChart','allocCompareChart'].forEach(id => {
+    const c = document.getElementById(id);
+    check('Chart: '+id, c && c.width > 0, c ? c.width+'×'+c.height : 'MISSING');
+  });
+
+  // 7. Holdings KPI vs calculated
+  const holdingsCalc = holdings.reduce((s,h)=>s+h.value,0);
+  const holdingsKpiText = document.getElementById('kpi-total')?.textContent||'';
+  const holdingsKpiVal = parseFloat(holdingsKpiText.replace('€','').replace(/\./g,'').replace(',','.'));
+  const holdingsDiff = Math.abs(holdingsCalc - holdingsKpiVal);
+  check('Holdings KPI vs calculated', holdingsDiff < 500,
+    'KPI: '+holdingsKpiText+' | Calculated: €'+Math.round(holdingsCalc).toLocaleString('el')+
+    (holdingsDiff > 500 ? ' ⚠️ Πάτα "Εφαρμογή τιμών"' : ''));
+
+  // 8. Allocation bars > 0
+  const allocBars = document.getElementById('currentAllocBars')?.children.length||0;
+  check('Allocation bars', allocBars > 0, allocBars+' κατηγορίες');
+
+  // === Εμφάνιση αποτελεσμάτων ===
+  const rows = results.map(r =>
+    `<tr style="color:${r.ok?'#10b981':'#ef4444'}">
+      <td style="padding:4px 8px;font-size:13px;">${r.ok?'✅':'❌'}</td>
+      <td style="padding:4px 8px;font-size:13px;">${r.label}</td>
+      <td style="padding:4px 8px;font-size:12px;color:#94a3b8;">${r.detail}</td>
+    </tr>`).join('');
+
+  const summary = `<div style="padding:12px 16px;background:${fail===0?'rgba(16,185,129,0.15)':'rgba(239,68,68,0.15)'};border-radius:8px;margin-bottom:12px;font-size:15px;font-weight:700;">
+    ${fail===0?'✅ ΟΛΑ OK':'⚠️ ΠΡΟΒΛΗΜΑΤΑ'} — ${pass} pass / ${fail} fail
+  </div>`;
+
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;';
+  modal.innerHTML = `<div style="background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;max-width:600px;width:95%;max-height:80vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="font-size:18px;font-weight:800;color:#e2e8f0;">🧪 Dashboard Self-Test</div>
+      <button onclick="this.closest('div[style*=fixed]').remove()" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">✕</button>
+    </div>
+    ${summary}
+    <table style="width:100%;border-collapse:collapse;">${rows}</table>
+  </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if(e.target===modal) modal.remove(); });
+}
 </script>
 
 
