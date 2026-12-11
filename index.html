@@ -259,6 +259,8 @@
   .price-card .pc-input { background:var(--bg-card); border:1px solid var(--border); color:var(--text-primary); padding:5px 9px; border-radius:5px; width:100px; font-size:13px; font-weight:600; text-align:right; transition:border-color 0.2s, background 0.2s; }
   .price-card .pc-input:focus { outline:none; border-color:var(--accent); background:rgba(59,130,246,0.08); }
   .price-card .pc-input.needs-update { border-color:#ef4444 !important; background:rgba(239,68,68,0.10) !important; color:#fca5a5 !important; }
+  .pc-g { text-decoration:none; font-size:11px; margin-left:4px; opacity:0.75; }
+  .pc-g:hover { opacity:1; }
   .price-card .pc-input.updated { border-color:#10b981 !important; background:rgba(16,185,129,0.10) !important; color:#6ee7b7 !important; }
   .price-card .pc-avg { font-size:11px; color:var(--text-muted); }
   .price-card .pc-pl { font-size:11px; font-weight:600; }
@@ -288,7 +290,10 @@
   <div class="header-right">
     <span class="last-updated" id="lastUpdated">Ενημέρωση: 30/11/2026 02:23 μ.μ.</span>
     <button class="btn-sm" onclick="showTab('prices')">💹 Τιμές</button>
-    <button class="btn-sm" onclick="backupAll()" title="Εξαγωγή backup σε JSON + HTML + Excel">💾 Backup</button>
+    <button class="btn-sm" onclick="backupAll()" title="Full backup: ένα αρχείο HTML με κώδικα + όλα τα δεδομένα (δουλεύει και σε κινητό)">💾 Backup</button>
+    <button class="btn-sm" onclick="document.getElementById('restoreFile').click()" title="Φόρτωση δεδομένων από αρχείο backup (.json ή full backup)">📥 Restore</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreFromFile(event)">
+    <button class="btn-sm" onclick="backupExcelJson()" title="Excel + JSON">📊 Excel</button>
     <button class="btn-sm" onclick="runSelfTest()" title="Self-test: ελέγχει όλα τα tabs, τιμές και αθροίσματα" style="background:#7c3aed;">🧪 Self-Test</button>
     <button class="btn-update" onclick="applyAllPrices()">✅ Εφαρμογή τιμών</button>
   </div>
@@ -560,7 +565,7 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:4px;">
         <label style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Ισοτιμία EUR/USD</label>
-        <input type="number" id="eurUsdRate" step="0.001" value="1.110" style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--gold);padding:7px 12px;border-radius:6px;font-size:14px;font-weight:700;width:110px;" onchange="recalc()">
+        <input type="number" id="eurUsdRate" step="0.001" value="1.110" style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--gold);padding:7px 12px;border-radius:6px;font-size:14px;font-weight:700;width:110px;" onchange="recalc()"> <a class="pc-g" href="https://www.google.com/search?q=EUR+USD" target="_blank" rel="noopener" title="Ισοτιμία στο Google" style="font-size:16px;">🔍</a>
       </div>
       <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <button class="btn-update" onclick="applyAllPrices()">✅ Εφαρμογή &amp; Ενημέρωση</button>
@@ -3139,12 +3144,12 @@
   <div class="kpi-grid">
     <div class="kpi-card green">
       <div class="kpi-label">Σύνολο Cash</div>
-      <div class="kpi-value" id="sav-total">€44.464</div>
+      <div class="kpi-value" id="sav-total">€49.489</div>
       <div class="kpi-sub" id="sav-count">7 λογαριασμοί</div>
     </div>
     <div class="kpi-card gold">
       <div class="kpi-label">TR Cash (2,75%)</div>
-      <div class="kpi-value" id="sav-tr">€1.200</div>
+      <div class="kpi-value" id="sav-tr">€7.125</div>
       <div class="kpi-sub">Τοκιζόμενος λογαριασμός</div>
     </div>
     <div class="kpi-card">
@@ -3187,7 +3192,7 @@
   
     <tr>
       <td><strong>ΜΠΟΥΦ</strong></td>
-      <td><input type="number" value="7000" step="any" style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);padding:5px 8px;border-radius:5px;width:110px;font-size:13px;text-align:right;" onchange="updateSavRow(4,this.value,'balance')"></td>
+      <td><input type="number" value="6100" step="any" style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);padding:5px 8px;border-radius:5px;width:110px;font-size:13px;text-align:right;" onchange="updateSavRow(4,this.value,'balance')"></td>
       <td><input type="number" value="0" step="any" style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);padding:5px 8px;border-radius:5px;width:70px;font-size:13px;text-align:right;" onchange="updateSavRow(4,this.value,'rate')" placeholder="0"></td>
       <td style="font-size:12px;color:var(--text-muted);">Emergency fund</td>
       <td><button onclick="deleteSavAccount(4)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;" title="Διαγραφή">🗑</button></td>
@@ -3526,12 +3531,12 @@
     <div class="kpi-card gold">
       <div class="kpi-label">🟡 Κουφονήσια Επένδυση</div>
       <div class="kpi-value">€22.800</div>
-      <div class="kpi-sub">Fresh κεφάλαιο — Σε εξέλιξη</div>
+      <div class="kpi-sub">Fresh κεφάλαιο — Πληρώθηκε</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">💸 Δάνειο Σωτήρη</div>
       <div class="kpi-value">€15.000</div>
-      <div class="kpi-sub">Επιστρ. 2027 + 2028</div>
+      <div class="kpi-sub">Επιστρ. Οκτ 2027 + Οκτ 2028</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">📊 Συνολική Έκθεση</div>
@@ -3580,7 +3585,7 @@
       </div>
 
       <!-- Δόσεις τιμήματος tracker -->
-      <div style="font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">💸 Tracker Δόσεων Τιμήματος (€15.000)</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">💸 Tracker Δόσεων Τιμήματος (€15.000) — ✅ εισπράχθηκε εξ ολοκλήρου</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);">
           <div style="display:flex;align-items:center;gap:10px;">
@@ -3589,19 +3594,19 @@
           </div>
           <div style="font-size:18px;font-weight:800;color:var(--green);">€5.000</div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:8px;background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);">
           <div style="display:flex;align-items:center;gap:10px;">
-            <span style="font-size:16px;">⏳</span>
-            <div><div style="font-size:13px;font-weight:700;color:var(--text-primary);">Δόση 2</div><div style="font-size:11px;color:var(--text-muted);">Τέλος Νοεμβρίου 2026</div></div>
+            <span style="font-size:16px;">✅</span>
+            <div><div style="font-size:13px;font-weight:700;color:var(--text-primary);">Δόση 2</div><div style="font-size:11px;color:var(--text-muted);">Εισπράχθηκε (προγρ. τέλος Νοε 2026)</div></div>
           </div>
-          <div style="font-size:18px;font-weight:800;color:var(--gold);">€5.000</div>
+          <div style="font-size:18px;font-weight:800;color:var(--green);">€5.000</div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:8px;background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);">
           <div style="display:flex;align-items:center;gap:10px;">
-            <span style="font-size:16px;">⏳</span>
-            <div><div style="font-size:13px;font-weight:700;color:var(--text-primary);">Δόση 3</div><div style="font-size:11px;color:var(--text-muted);">15 Δεκεμβρίου 2026</div></div>
+            <span style="font-size:16px;">✅</span>
+            <div><div style="font-size:13px;font-weight:700;color:var(--text-primary);">Δόση 3</div><div style="font-size:11px;color:var(--text-muted);">Εισπράχθηκε (προγρ. 15/12/2026)</div></div>
           </div>
-          <div style="font-size:18px;font-weight:800;color:var(--gold);">€5.000</div>
+          <div style="font-size:18px;font-weight:800;color:var(--green);">€5.000</div>
         </div>
       </div>
     </div>
@@ -3618,13 +3623,13 @@
       <div style="text-align:right;">
         <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;">Συνολική έκθεση</div>
         <div style="font-size:32px;font-weight:900;color:var(--gold);letter-spacing:-1px;">€37.800</div>
-        <div style="display:inline-block;background:rgba(251,191,36,0.12);color:var(--gold);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid rgba(251,191,36,0.3);margin-top:4px;">🟡 ΣΕ ΔΙΑΠΡΑΓΜΑΤΕΥΣΗ</div>
+        <div style="display:inline-block;background:rgba(16,185,129,0.15);color:var(--green);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid rgba(16,185,129,0.3);margin-top:4px;">🟢 ΕΝΕΡΓΗ ΕΠΕΝΔΥΣΗ</div>
       </div>
     </div>
     <div style="padding:24px;">
-      <!-- Warning banner -->
-      <div style="background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:12px;color:var(--gold);">
-        ⚠️ <strong>Τα νούμερα δεν έχουν οριστικοποιηθεί.</strong> Θα ενημερωθούν μόλις υπογραφεί η συμφωνία.
+      <!-- Confirmation banner -->
+      <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:12px;color:var(--green);">
+        ✅ <strong>Η συμφωνία ολοκληρώθηκε.</strong> Πληρώθηκαν €22.800 (fresh κεφάλαιο) και €15.000 (δάνειο Σωτήρη). Τα €22.800 επιστρέφουν από τα κέρδη του μαγαζιού· το δάνειο επιστρέφεται σε 2 δόσεις (Οκτ 2027, Οκτ 2028).
       </div>
 
       <!-- Structure -->
@@ -3638,7 +3643,7 @@
               <span style="font-weight:700;color:var(--text-primary);">€228.000</span>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:12px;">
-              <span style="color:var(--text-muted);">Εγγύηση μίσθωσης</span>
+              <span style="color:var(--text-muted);">Εγγύηση μίσθωσης (περιλαμβάνεται στην αποτίμηση)</span>
               <span style="font-weight:700;color:var(--text-primary);">€28.000</span>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:12px;">
@@ -3652,6 +3657,10 @@
             <div style="display:flex;justify-content:space-between;font-size:13px;">
               <span style="color:var(--text-muted);">Δικό μου (50%)</span>
               <span style="font-weight:800;color:var(--accent);">€22.800</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;" title="Υπολογισμός: €28.000 × 20% ÷ 2">
+              <span style="color:var(--text-muted);">↳ εκ των οποίων μερίδιο εγγύησης</span>
+              <span style="font-weight:700;color:var(--text-primary);">€2.800</span>
             </div>
           </div>
         </div>
@@ -3683,11 +3692,11 @@
       <div style="font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">📈 Εκτιμώμενες Εισροές (ατομικό)</div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:8px;background:var(--bg-secondary);border:1px solid var(--border);">
-          <div><div style="font-size:12px;font-weight:700;color:var(--text-primary);">Επιστροφή δανείου — Σεζόν 2027</div><div style="font-size:11px;color:var(--text-muted);">€7.500 (50% των €15k)</div></div>
+          <div><div style="font-size:12px;font-weight:700;color:var(--text-primary);">Επιστροφή δανείου — Οκτώβριος 2027</div><div style="font-size:11px;color:var(--text-muted);">€7.500 · 1η δόση από 2 (σύνολο €15.000)</div></div>
           <div style="font-size:16px;font-weight:800;color:var(--green);">+€7.500</div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:8px;background:var(--bg-secondary);border:1px solid var(--border);">
-          <div><div style="font-size:12px;font-weight:700;color:var(--text-primary);">Επιστροφή δανείου — Σεζόν 2028</div><div style="font-size:11px;color:var(--text-muted);">€7.500 (50% των €15k)</div></div>
+          <div><div style="font-size:12px;font-weight:700;color:var(--text-primary);">Επιστροφή δανείου — Οκτώβριος 2028</div><div style="font-size:11px;color:var(--text-muted);">€7.500 · 2η δόση από 2 (σύνολο €15.000)</div></div>
           <div style="font-size:16px;font-weight:800;color:var(--green);">+€7.500</div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:8px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);">
@@ -3700,7 +3709,7 @@
       <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div>
           <div style="font-size:9px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px;">Εκτιμώμενο Break-Even</div>
-          <div style="font-size:11px;color:var(--text-muted);">Fresh κεφάλαιο €22.800 ÷ ~€10k/σεζόν κέρδη</div>
+          <div style="font-size:11px;color:var(--text-muted);">Fresh κεφάλαιο €22.800 (με το μερίδιο εγγύησης) ÷ ~€10k/σεζόν κέρδη</div>
         </div>
         <div style="font-size:22px;font-weight:900;color:var(--accent);">~2-3 σεζόν</div>
       </div>
@@ -4374,7 +4383,7 @@
           <span class="goal-icon">💰</span>
           <div>
             <div class="goal-title">Δάνειο Σωτήρη</div>
-            <div class="goal-desc">Δάνειο €15.000 για συμμετοχή στο project Καλαμιά (Κουφονήσια) — επιστροφή σε 2 δόσεις: €7.500 τέλος σεζόν 2027 + €7.500 τέλος σεζόν 2028</div>
+            <div class="goal-desc">Δάνειο €15.000 για συμμετοχή στο project Καλαμιά (Κουφονήσια) — επιστροφή σε 2 δόσεις: €7.500 Οκτώβριο 2027 + €7.500 Οκτώβριο 2028</div>
           </div>
         </div>
         <span class="goal-badge" style="background:rgba(239,68,68,0.12);color:var(--red);">
@@ -5130,7 +5139,7 @@ function init() {
   loadSavedPrices();       // 1. Φορτώνει τιμές στο holdings[] από localStorage
   // 2. Ενημερώνει price inputs από holdings (ώστε applyAllPrices να έχει σωστές τιμές)
   holdings.forEach(h => {
-    const safeId = 'pc_'+h.ticker.replace(/[^a-zA-Z0-9]/g,'_');
+    const safeId = pcId(h.ticker);
     const inp = document.getElementById(safeId);
     if(inp) inp.value = h.price;
   });
@@ -5210,6 +5219,33 @@ const consolidatedCards = {
   }
 };
 
+
+// Μοναδικό id για κάθε price card (τα ελληνικά tickers δεν επιτρέπεται να συγκρούονται)
+function pcId(t){ return 'pc_'+String(t).replace(/[^a-zA-Z0-9]/g,c=>'_'+c.charCodeAt(0).toString(16)); }
+
+// Google αναζήτηση τιμής για κάθε asset (δεν χρειάζεται API)
+const G_QUERY = {
+  'ΓΕΚΤΕΡΝΑ':'ΓΕΚ ΤΕΡΝΑ μετοχή','ΔΕΗ':'ΔΕΗ μετοχή PPC','AKTR':'ΑΚΤΩΡ μετοχή','ΕΤΕ':'Εθνική Τράπεζα μετοχή',
+  'ΠΕΙΡ':'Τράπεζα Πειραιώς μετοχή','ΑΛΦΑ':'Alpha Bank μετοχή','ΑΒΑΞ':'ΑΒΑΞ μετοχή','ALWN':'Allwyn ALWN μετοχή',
+  'ΜΤΛΝ':'Metlen μετοχή','CMFC':'Capital Maritime CMFC μετοχή','ΜΟΤΡ':'Motor Oil μετοχή','METKA':'METKA μετοχή',
+  'VUAA':'VUAA ETF price EUR','VWCE':'VWCE ETF price EUR','O.TR':'Realty Income O stock price','AGGG':'AGGG ETF price',
+  'BYD':'BYD Co 1211 share price','ANTHROPIC AI':'Anthropic AI price',
+  'WBETH':'WBETH Wrapped Beacon ETH price EUR','BEAMX':'Beam BEAMX price EUR','JASMY':'JasmyCoin price EUR',
+  'MANA':'Decentraland MANA price EUR','SHIB':'Shiba Inu price EUR','FLOKI':'Floki price EUR','SYN':'Synapse SYN price EUR',
+  'GAS':'NEO GAS price EUR','STRAX':'Stratis STRAX price EUR','POL':'Polygon POL price EUR'
+};
+function gSearchUrl(t, groupId){
+  let q = G_QUERY[t];
+  if(!q){
+    const base = String(t).replace(/\s*\(.*\)\s*$/,'');
+    q = groupId==='crypto' ? base+' price EUR' : (groupId==='us' ? base+' stock price' : base+' τιμή');
+  }
+  return 'https://www.google.com/search?q='+encodeURIComponent(q);
+}
+function gLink(t, groupId){
+  return '<a class="pc-g" href="'+gSearchUrl(t,groupId)+'" target="_blank" rel="noopener" title="Αναζήτηση τιμής στο Google">🔍</a>';
+}
+
 function buildPricesTab() {
   Object.entries(priceGroups).forEach(([groupId, group]) => {
     const container = document.getElementById('pgrid-'+groupId);
@@ -5238,7 +5274,7 @@ function buildPricesTab() {
         const price = h ? h.price : 0;
         const pct = h && h.avgCost > 0 ? ((h.price - h.avgCost)/h.avgCost*100) : 0;
         const plClass = pct>=0?'up':'down';
-        const safeId = 'pc_'+t.replace(/[^a-zA-Z0-9]/g,'_');
+        const safeId = pcId(t);
         const onchange = cc.tickers.map(tk => `applyPrice('${tk}',this.value)`).join(';');
         // Skip duplicates from other tickers in this group that are part of this consolidated card
         cc.tickers.slice(1).forEach(tk => seen.add(tk));
@@ -5254,12 +5290,12 @@ function buildPricesTab() {
         const card = document.createElement('div');
         card.className = 'price-card';
         card.innerHTML = `
-          <div class="pc-ticker">${cc.label||t} <span style="font-size:9px;color:var(--text-muted);font-weight:400;">${ccy}</span></div>
+          <div class="pc-ticker">${cc.label||t} <span style="font-size:9px;color:var(--text-muted);font-weight:400;">${ccy}</span> ${gLink(t,groupId)}</div>
           <div class="pc-name">${cc.name||t}</div>
           ${cc.note ? `<div style="font-size:9px;color:var(--accent);margin-bottom:4px;">${cc.note}</div>` : ''}
           <div class="pc-row">
             <span class="pc-label">Τιμή (${sym})</span>
-            <input class="pc-input" id="${safeId}" type="number" step="${isCrypto?'0.0001':'0.01'}" value="${price.toFixed(decimals)}" onchange="${onchange}">
+            <input class="pc-input${price<=0?' needs-update':''}" id="${safeId}" type="number" step="${isCrypto?'0.0001':'0.01'}" value="${price.toFixed(decimals)}" onchange="${onchange}">
           </div>
           <div class="pc-row">
             <span class="pc-avg">${avgText}</span>
@@ -5280,15 +5316,15 @@ function buildPricesTab() {
       const name = h ? h.name : t;
       const pct = avgCost > 0 ? ((price - avgCost)/avgCost*100) : 0;
       const plClass = pct>=0?'up':'down';
-      const safeId = 'pc_'+t.replace(/[^a-zA-Z0-9]/g,'_');
+      const safeId = pcId(t);
       const card = document.createElement('div');
       card.className = 'price-card';
       card.innerHTML = `
-        <div class="pc-ticker">${t} <span style="font-size:9px;color:var(--text-muted);font-weight:400;">${ccy}</span></div>
+        <div class="pc-ticker">${t} <span style="font-size:9px;color:var(--text-muted);font-weight:400;">${ccy}</span> ${gLink(t,groupId)}</div>
         <div class="pc-name" title="${name}">${name}</div>
         <div class="pc-row">
           <span class="pc-label">Τιμή (${sym})</span>
-          <input class="pc-input" id="${safeId}" type="number" step="${isCrypto?'0.000001':'0.01'}" value="${price.toFixed(decimals)}" onchange="applyPrice('${t}',this.value)">
+          <input class="pc-input${price<=0?' needs-update':''}" id="${safeId}" type="number" step="${isCrypto?'0.000001':'0.01'}" value="${price.toFixed(decimals)}" onchange="applyPrice('${t}',this.value)">
         </div>
         <div class="pc-row">
           <span class="pc-avg">Avg: ${sym}${avgCost.toFixed(decimals)}</span>
@@ -5304,7 +5340,7 @@ function applyPrice(ticker, val) {
   if(!h) return;
   h.price = parseFloat(val)||0;
   // update pl badge in price card
-  const safeId = 'pc_'+ticker.replace(/[^a-zA-Z0-9]/g,'_');
+  const safeId = pcId(ticker);
   const plEl = document.getElementById(safeId+'_pl');
   if(plEl) {
     const pct = h.avgCost > 0 ? ((h.price - h.avgCost)/h.avgCost*100) : 0;
@@ -5381,7 +5417,7 @@ function syncKEMPrices() {
 function applyAllPrices() {
   // read all price inputs from the prices tab and apply
   holdings.forEach(h => {
-    const safeId = 'pc_'+h.ticker.replace(/[^a-zA-Z0-9]/g,'_');
+    const safeId = pcId(h.ticker);
     const inp = document.getElementById(safeId);
     if(inp) { h.price = parseFloat(inp.value)||h.price; }
   });
@@ -5411,7 +5447,7 @@ function applyAllPrices() {
   buildPricesTab();
   // re-populate inputs (since buildPricesTab recreates them)
   holdings.forEach(h => {
-    const safeId = 'pc_'+h.ticker.replace(/[^a-zA-Z0-9]/g,'_');
+    const safeId = pcId(h.ticker);
     const inp = document.getElementById(safeId);
     if(inp) inp.value = h.price;
   });
@@ -6585,10 +6621,10 @@ function saveDiv() {
 // Αύξησε αυτό κάθε φορά που αλλάζεις DEFAULT_SAVINGS — αναγκάζει reset του localStorage
 const SAVINGS_VERSION = '2026-11-30-v2';
 const DEFAULT_SAVINGS = [
-  { id:1, name:'TR Cash',        balance:1200,    rate:2.75, purpose:'Τοκίζεται' },
+  { id:1, name:'TR Cash',        balance:7125,    rate:2.75, purpose:'Τοκίζεται' },
   { id:2, name:'Πειραιώς Cash', balance:3383.38, rate:0,    purpose:'Pending απόφαση' },
   { id:3, name:'Freedom24 Cash',balance:80.60,   rate:0,    purpose:'USD + EUR' },
-  { id:4, name:'ΜΠΟΥΦ',         balance:7000,    rate:0,    purpose:'Emergency fund' },
+  { id:4, name:'ΜΠΟΥΦ',         balance:6100,    rate:0,    purpose:'Emergency fund' },
   { id:5, name:'ΠΕΤΣ',          balance:11800,   rate:0,    purpose:'Γενικές αποταμιεύσεις' },
   { id:6, name:'Sav Alpha Bank', balance:10000,  rate:0,    purpose:'Αποθεματικό' },
   { id:7, name:'Sav NBG',        balance:11000,  rate:0,    purpose:'Κοινός / Λειτουργικά' },
@@ -6599,10 +6635,19 @@ function getSavings() {
   if (storedVersion !== SAVINGS_VERSION) {
     localStorage.setItem('vw_savings', JSON.stringify(DEFAULT_SAVINGS));
     localStorage.setItem('vw_sav_version', SAVINGS_VERSION);
+    localStorage.setItem('vw_sav_mig_20261211', '1');
     return DEFAULT_SAVINGS;
   }
   const s = localStorage.getItem('vw_savings');
-  return s ? JSON.parse(s) : DEFAULT_SAVINGS;
+  const arr = s ? JSON.parse(s) : DEFAULT_SAVINGS;
+  // Μία φορά (11/12/2026): ΜΠΟΥΦ = 6.100, TR = 7.125 — χωρίς να χαθούν οι υπόλοιπες αλλαγές σου
+  if (!localStorage.getItem('vw_sav_mig_20261211')) {
+    const bf = arr.find(a=>a.name==='ΜΠΟΥΦ'); if (bf) bf.balance = 6100;
+    const tr = arr.find(a=>a.name==='TR Cash'); if (tr) tr.balance = 7125;
+    localStorage.setItem('vw_savings', JSON.stringify(arr));
+    localStorage.setItem('vw_sav_mig_20261211', '1');
+  }
+  return arr;
 }
 function buildSavings() {
   const data = getSavings();
@@ -6713,7 +6758,7 @@ const DEFAULT_GOALS = [
   },
   {
     id:4, icon:'💰', title:'Δάνειο Σωτήρη', type:'debt',
-    desc:'Δάνειο €15.000 για συμμετοχή στο project Καλαμιά (Κουφονήσια) — επιστροφή σε 2 δόσεις: €7.500 τέλος σεζόν 2027 + €7.500 τέλος σεζόν 2028',
+    desc:'Δάνειο €15.000 για συμμετοχή στο project Καλαμιά (Κουφονήσια) — επιστροφή σε 2 δόσεις: €7.500 Οκτώβριο 2027 + €7.500 Οκτώβριο 2028',
     total:15000, paid:0, monthly:7500, start:'2026-11-01',
     installments:[
       {label:'Σεζόν 2027', amount:7500, due:'2027-10-31', done:false},
@@ -6729,6 +6774,12 @@ function getGoals() {
   let changed = false;
   data.forEach(g => {
     if (g.id === 3 && g.monthly === 150) { g.monthly = 5; changed = true; }
+  });
+  // Migration: διόρθωση ημερομηνιών επιστροφής δανείου Σωτήρη (Οκτ 2027 / Οκτ 2028)
+  data.forEach(g => {
+    if (g.id === 4 && g.desc && g.desc.includes('τέλος σεζόν')) {
+      g.desc = g.desc.replace('τέλος σεζόν 2027','Οκτώβριο 2027').replace('τέλος σεζόν 2028','Οκτώβριο 2028'); changed = true;
+    }
   });
   // Migration: add Δάνειο Σωτήρη if missing
   if (!data.find(g => g.id === 4)) {
@@ -7244,7 +7295,85 @@ function updateIlionTotal() {
 // ============================================================
 // BACKUP
 // ============================================================
-function backupAll() {
+
+// ============================================================
+// FULL BACKUP — ένα αρχείο (κώδικας + όλα τα δεδομένα), δουλεύει και σε κινητό
+// ============================================================
+function vwCollectData() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && (k.startsWith('vw_') || k === 'btc_price') && k !== 'vw_snapshot_stamp') data[k] = localStorage.getItem(k);
+  }
+  return data;
+}
+
+async function backupAll() {
+  try {
+    const now = new Date();
+    const stamp = now.toISOString().slice(0,16).replace(/[-:T]/g,'');
+    const timeStr = now.toLocaleDateString('el-GR') + ' ' + now.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});
+    const data = vwCollectData();
+
+    // Πηγαίος κώδικας όπως σερβίρεται (όχι το DOM μετά τις αλλαγές)
+    let src = '';
+    try {
+      const r = await fetch(location.href.split('#')[0].split('?')[0], {cache:'no-store'});
+      if (r.ok) src = await r.text();
+    } catch(e) {}
+    if (!src || src.indexOf('<body') < 0) src = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    // Βγάζω παλιά ενσωματωμένα δεδομένα αν υπάρχουν
+    src = src.replace(/<script id="vw-embedded-data">[\s\S]*?<\/script>\s*/g, '');
+    src = src.replace(/<!-- Viking Wealth Snapshot[^>]*-->\s*/g, '');
+
+    const payload = JSON.stringify({stamp: stamp, saved: timeStr, data: data}).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+    const embed = '<script id="vw-embedded-data">(function(){try{var S=' + payload + ';' +
+      "if(localStorage.getItem('vw_snapshot_stamp')!==S.stamp){for(var k in S.data){if(S.data[k]!==null)localStorage.setItem(k,S.data[k]);}localStorage.setItem('vw_snapshot_stamp',S.stamp);}" +
+      '}catch(e){}})();<\/script>\n';
+
+    const m = src.match(/<body[^>]*>/i);
+    if (!m) throw new Error('no <body>');
+    const idx = src.indexOf(m[0]) + m[0].length;
+    const out = '<!-- Viking Wealth Snapshot ' + timeStr + ' -->\n' + src.slice(0, idx) + '\n' + embed + src.slice(idx);
+
+    try { localStorage.setItem('vw_snapshot_stamp', stamp); } catch(e) {}
+    const blob = new Blob([out], {type:'text/html'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'viking_full_backup_' + stamp + '.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    showNotification('💾 Full backup έτοιμο: ' + a.download);
+  } catch(e) {
+    showNotification('⚠️ Το backup απέτυχε: ' + e.message);
+  }
+}
+
+// Restore από JSON backup (και παλιό format και νέο)
+function restoreFromFile(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const j = JSON.parse(rd.result);
+      const map = {prices:'vw_prices', eurUsd:'vw_eurUsd', priceDate:'vw_priceDate', transactions:'vw_tx', savings:'vw_savings', sav_date:'vw_sav_date', goals:'vw_goals'};
+      let n = 0;
+      if (j && j.data && typeof j.data === 'object') {
+        for (const [k,v] of Object.entries(j.data)) { if (v !== null) { localStorage.setItem(k, v); n++; } }
+      } else {
+        for (const [a,k] of Object.entries(map)) { if (j[a] !== undefined && j[a] !== null) { localStorage.setItem(k, j[a]); n++; } }
+      }
+      if (!n) throw new Error('άδειο ή άγνωστο αρχείο');
+      showNotification('✅ Restore: ' + n + ' ομάδες δεδομένων — ανανέωση...');
+      setTimeout(() => location.reload(), 900);
+    } catch(e) { showNotification('⚠️ Restore απέτυχε: ' + e.message); }
+  };
+  rd.readAsText(f);
+  ev.target.value = '';
+}
+
+function backupExcelJson() {
   const now = new Date();
   const stamp = now.toISOString().slice(0,10).replace(/-/g,'');
   const timeStr = now.toLocaleDateString('el-GR') + ' ' + now.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});
@@ -7450,9 +7579,9 @@ function runSelfTest() {
   const savTotal = savData.reduce((s,a)=>s+a.balance,0);
   const savEl = document.getElementById('sav-total');
   const savElText = savEl ? savEl.textContent : '';
-  check('Savings: ΜΠΟΥΦ=7000', savData.find(a=>a.name==='ΜΠΟΥΦ')?.balance === 7000, savData.find(a=>a.name==='ΜΠΟΥΦ')?.balance);
+  check('Savings: ΜΠΟΥΦ=6100', savData.find(a=>a.name==='ΜΠΟΥΦ')?.balance === 6100, savData.find(a=>a.name==='ΜΠΟΥΦ')?.balance);
   check('Savings: ΠΕΤΣ=11800', savData.find(a=>a.name==='ΠΕΤΣ')?.balance === 11800, savData.find(a=>a.name==='ΠΕΤΣ')?.balance);
-  check('Savings: TR Cash=1200', savData.find(a=>a.name==='TR Cash')?.balance === 1200, savData.find(a=>a.name==='TR Cash')?.balance);
+  check('Savings: TR Cash=7125', savData.find(a=>a.name==='TR Cash')?.balance === 7125, savData.find(a=>a.name==='TR Cash')?.balance);
   check('Savings: NBG=11000', savData.find(a=>a.name==='Sav NBG')?.balance === 11000, savData.find(a=>a.name==='Sav NBG')?.balance);
   // Savings sum: έλεγχος ότι displayed = πραγματικό άθροισμα
   const savDisplayed = parseFloat((savElText||'').replace('€','').replace(/\./g,'').replace(',','.')) || 0;
