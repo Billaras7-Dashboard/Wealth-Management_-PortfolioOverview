@@ -338,12 +338,12 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-label">🏦 Cash &amp; Savings</div>
-      <div class="kpi-value">€42.924</div>
-      <div class="kpi-sub">5 λογαριασμοί</div>
+      <div class="kpi-value" id="kpi-cash">€42.924</div>
+      <div class="kpi-sub" id="kpi-cash-sub">5 λογαριασμοί</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">🌐 Net Worth</div>
-      <div class="kpi-value">€177.967</div>
+      <div class="kpi-value" id="kpi-nw">€177.967</div>
       <div class="kpi-sub">Portfolio + Cash</div>
     </div>
     <div class="kpi-card">
@@ -377,7 +377,7 @@
       <div class="perf-grid">
         <div class="perf-badge up"><div class="period">YTD</div><div class="val up" id="perfYTD">+28,9%</div></div>
         <div class="perf-badge up"><div class="period">1 Έτος</div><div class="val up" id="perf1y">+36,1%</div></div>
-        <div class="perf-badge up"><div class="period">All Time</div><div class="val up">+184,9%</div></div>
+        <div class="perf-badge up"><div class="period">All Time</div><div class="val up" id="perfAll">+184,9%</div></div>
       </div>
     </div>
     <div class="perf-group">
@@ -3072,13 +3072,13 @@
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">ΑΒΑΞ (1,450 μτχ)</div>
-      <div class="kpi-value">€5.177</div>
-      <div class="kpi-sub up">+€145 (+2.9%)</div>
+      <div class="kpi-value" id="kemCardABAX">€5.177</div>
+      <div class="kpi-sub up" id="kemCardABAXsub">+€145 (+2.9%)</div>
     </div>
     <div class="kpi-card red">
       <div class="kpi-label">ALWN (145 μτχ)</div>
-      <div class="kpi-value">€7.341</div>
-      <div class="kpi-sub down">-€1.341 (-15.4%)</div>
+      <div class="kpi-value" id="kemCardALWN">€7.341</div>
+      <div class="kpi-sub down" id="kemCardALWNsub">-€1.341 (-15.4%)</div>
     </div>
     <div class="kpi-card gold">
       <div class="kpi-label">Μερίσματα KEM</div>
@@ -3097,7 +3097,7 @@
               <td><span class="ticker gr">ΑΒΑΞ</span></td>
               <td>ΑΒΑΞ Α.Ε.</td>
               <td>1,450</td>
-              <td>€3.47</td>
+              <td>€3.53</td>
               <td><input class="price-input" id="kemABAX" value="3.57" onchange="updateKEM()"></td>
               <td id="kemABAXVal">€5.177</td>
               <td id="kemABAXPL" class="up">+€145</td>
@@ -3106,8 +3106,8 @@
             <tr>
               <td><span class="ticker gr">ALWN</span></td>
               <td>Allwyn Entertainment AG (πρ. ΟΠΑΠ)</td>
-              <td>545</td>
-              <td>€15.93</td>
+              <td>145</td>
+              <td>€17.77</td>
               <td><input class="price-input" id="kemALWN" value="13.47" onchange="updateKEM()"></td>
               <td id="kemALWNVal">€7.341</td>
               <td id="kemALWNPL" class="down">-€1.343</td>
@@ -4905,11 +4905,11 @@ const holdings = [
   {ticker:'GAS',       name:'GAS (NEO)',                    cat:'Crypto',   shares:0.589,  avgCost:0.00,    price:1.206,   currency:'EUR', invested:0,      value:1,      pl:0,      roi:0,     divAnn:0,    divYoC:0,    market:'Crypto', platform:'Crypto.com'},
   // STRAX: Crypto.com, 1.289.2sh €0.01 (13/10/2026) — dust
   {ticker:'STRAX',     name:'Stratis (new)',                cat:'Crypto',   shares:1289.2, avgCost:0.00,    price:0.000008,currency:'EUR', invested:0,      value:0,      pl:0,      roi:0,     divAnn:0,    divYoC:0,    market:'Crypto', platform:'Crypto.com'},
-  {ticker:'ΜΟΤΡ',    name:'Motor Oil Hellas',             cat:'Stock',    shares:40,     avgCost:46.25,   price:68.80,   currency:'EUR', invested:1850,   value:2752,   pl:902,    roi:48.8,  divAnn:120,  divYoC:6.49, market:'GR', platform:'Πειραιώς'},
+  {ticker:'ΜΟΤΡ',    name:'Motor Oil Hellas',             cat:'Stock',    shares:40,     avgCost:46.5078, price:68.80,   currency:'EUR', invested:1860.31,   value:2752,   pl:902,    roi:48.8,  divAnn:120,  divYoC:6.49, market:'GR', platform:'Πειραιώς'},
   {ticker:'INTC',    name:'Intel Corporation',           cat:'Stock-US', shares:6,      avgCost:30.635,  price:61.20,   currency:'EUR', invested:184,    value:367,    pl:183,    roi:99.5,  divAnn:0,    divYoC:0,    market:'US', platform:'Πειραιώς'},
   // ─── NBG KEM (Κοινό με Σοφή) ─────────────────────────────────────────────
-  {ticker:'ΑΒΑΞ (KEM)',name:'ΑΒΑΞ Κατασκευαστική (KEM)',cat:'Stock',    shares:1450,   avgCost:3.5351,  price:3.415,   currency:'EUR', invested:5126,   value:4952,   pl:-174,   roi:-3.4,  divAnn:94,   divYoC:1.83, market:'GR', platform:'NBG KEM', kem:true},
-  {ticker:'ALWN (KEM)',name:'Allwyn Entertainment AG (KEM)',     cat:'Stock',shares:145,  avgCost:17.7728, price:9.828,   currency:'EUR', invested:2577,   value:1425,   pl:-1152,  roi:-44.7, divAnn:174,  divYoC:6.75, market:'GR', platform:'NBG KEM', kem:true},
+  {ticker:'ΑΒΑΞ (KEM)',name:'ΑΒΑΞ Κατασκευαστική (KEM)',cat:'Stock',    shares:1450,   avgCost:3.53,  price:3.415,   currency:'EUR', invested:5118.50,   value:4952,   pl:-174,   roi:-3.4,  divAnn:94,   divYoC:1.83, market:'GR', platform:'NBG KEM', kem:true},
+  {ticker:'ALWN (KEM)',name:'Allwyn Entertainment AG (KEM)',     cat:'Stock',shares:145,  avgCost:17.77,   price:9.828,   currency:'EUR', invested:2576.65, value:1425,   pl:-1152,  roi:-44.7, divAnn:174,  divYoC:6.75, market:'GR', platform:'NBG KEM', kem:true},
   // ─── NBG ΠΡΟΣΩΠΙΚΟ ────────────────────────────────────────────────────────
   {ticker:'ΑΒΑΞ',    name:'ΑΒΑΞ Κατασκευαστική',           cat:'Stock', shares:700,   avgCost:3.376,   price:3.415,   currency:'EUR', invested:2363,   value:2391,   pl:27,     roi:1.14,  divAnn:45,   divYoC:1.90, market:'GR', platform:'Πειραιώς'},
   {ticker:'ALWN',    name:'Allwyn Entertainment AG',            cat:'Stock', shares:404, avgCost:15.3748, price:9.814,   currency:'EUR', invested:6211,   value:3965,   pl:-2247,  roi:-36.2, divAnn:484,  divYoC:7.79, market:'GR', platform:'Πειραιώς'},
@@ -5064,6 +5064,10 @@ holdings.forEach(h => { prices[h.ticker] = h.price; });
 
 // EUR/USD rate — editable from Prices tab
 let eurUsd = 1.110;
+// Tickers που η τιμή τους πληκτρολογείται σε USD (το Google τα δίνει σε $) — μετατρέπονται σε € με την ισοτιμία
+const USD_TICKERS = new Set(['NVDA','MSFT','BABA','META','AMZN','SOFI','INTC','C','SCHD','FCX','TDOC','O.TR','AGGG','ANTHROPIC AI']);
+function isUsdT(t){ return USD_TICKERS.has(t); }
+function priceInputVal(h){ return isUsdT(h.ticker) ? (h.priceUsd>0 ? h.priceUsd : h.price*eurUsd) : h.price; }
 
 // Default manual transactions — used as fallback when localStorage is empty
 const DEFAULT_TX = [
@@ -5141,7 +5145,7 @@ function init() {
   holdings.forEach(h => {
     const safeId = pcId(h.ticker);
     const inp = document.getElementById(safeId);
-    if(inp) inp.value = h.price;
+    if(inp) inp.value = priceInputVal(h);
   });
   recalc();                // 3. Ξανά-υπολογισμός με σωστές τιμές → ενημερώνει KPIs
   updateBondCumulatives();
@@ -5163,6 +5167,8 @@ function init() {
   buildPlatforms();
   setLastUpdated();
   setTimeout(buildAcharnonPie, 100);
+  updateDashCash();
+  restorePriceDraft();
 }
 
 function fmtDateTime(d) {
@@ -5183,7 +5189,7 @@ const MANUAL_DEFAULT_PRICES = {
 };
 
 const priceGroups = {
-  'gr':     { label:'ΧΑ',  ccy:'EUR', tickers:['ΓΕΚΤΕΡΝΑ','ΔΕΗ','AKTR','ΕΤΕ','ΠΕΙΡ','ΑΛΦΑ','ΑΒΑΞ','ALWN','ΜΤΛΝ','CMFC','METKA'] },
+  'gr':     { label:'ΧΑ',  ccy:'EUR', tickers:['ΓΕΚΤΕΡΝΑ','ΔΕΗ','AKTR','ΕΤΕ','ΠΕΙΡ','ΑΛΦΑ','ΑΒΑΞ','ALWN','ΜΤΛΝ','ΜΟΤΡ','CMFC','METKA'] },
   'us':     { label:'USA', ccy:'USD', tickers:['NVDA','MSFT','BABA','META','AMZN','SOFI','INTC','C','SCHD','FCX','TDOC','ANTHROPIC AI'] },
   'etf':    { label:'ETF', ccy:'EUR', tickers:['VUAA','VWCE','O.TR','AGGG','BYD'] },
   'bond':   { label:'Bond',ccy:'EUR', tickers:[] },
@@ -5261,7 +5267,7 @@ function buildPricesTab() {
 
     group.tickers.forEach(t => {
       if(seen.has(t)) return; seen.add(t);
-      const ccy = group.ccy || 'EUR';
+      let ccy = group.ccy || 'EUR'; if(isUsdT(t)) ccy='USD';
       const sym = ccy==='USD'?'$':'€';
       const isCrypto = groupId==='crypto';
       const decimals = isCrypto ? 4 : 2;
@@ -5311,10 +5317,11 @@ function buildPricesTab() {
       // Normal card
       const h = holdings.find(h=>h.ticker===t);
       // For manual holdings (not in hardcoded list), use MANUAL_DEFAULT_PRICES as fallback
-      const price = h ? h.price : (MANUAL_DEFAULT_PRICES[t] || 0);
+      const priceEur = h ? h.price : (MANUAL_DEFAULT_PRICES[t] || 0);
+      const price = (h && isUsdT(t)) ? priceInputVal(h) : priceEur;
       const avgCost = h ? h.avgCost : (MANUAL_DEFAULT_PRICES[t] || 0);
       const name = h ? h.name : t;
-      const pct = avgCost > 0 ? ((price - avgCost)/avgCost*100) : 0;
+      const pct = avgCost > 0 ? ((priceEur - avgCost)/avgCost*100) : 0;
       const plClass = pct>=0?'up':'down';
       const safeId = pcId(t);
       const card = document.createElement('div');
@@ -5327,7 +5334,7 @@ function buildPricesTab() {
           <input class="pc-input${price<=0?' needs-update':''}" id="${safeId}" type="number" step="${isCrypto?'0.000001':'0.01'}" value="${price.toFixed(decimals)}" onchange="applyPrice('${t}',this.value)">
         </div>
         <div class="pc-row">
-          <span class="pc-avg">Avg: ${sym}${avgCost.toFixed(decimals)}</span>
+          <span class="pc-avg">Avg: €${avgCost.toFixed(decimals)}</span>
           <span class="pc-pl ${plClass}" id="${safeId}_pl">${pct>=0?'+':''}${pct.toFixed(1)}%</span>
         </div>`;
       container.appendChild(card);
@@ -5338,7 +5345,8 @@ function buildPricesTab() {
 function applyPrice(ticker, val) {
   const h = holdings.find(h=>h.ticker===ticker);
   if(!h) return;
-  h.price = parseFloat(val)||0;
+  { const v = parseFloat(val)||0;
+    if(isUsdT(ticker)){ h.priceUsd = v; h.price = v/eurUsd; } else { h.price = v; } }
   // update pl badge in price card
   const safeId = pcId(ticker);
   const plEl = document.getElementById(safeId+'_pl');
@@ -5379,9 +5387,11 @@ function resetPricesForManual() {
     // Μηδένισε και στο holdings array
     if(ticker) {
       const h = holdings.find(hh=>hh.ticker===ticker);
-      if(h && !(h.cat==='Bond'||h.cat?.includes('Bond'))) h.price = 0;
+      if(h && !(h.cat==='Bond'||h.cat?.includes('Bond'))) { h.price = 0; h.priceUsd = 0; }
     }
   });
+  try { localStorage.removeItem('vw_price_draft'); } catch(e) {}
+  priceDirty = true;
   recalc();
   // Timestamp ενημέρωσης
   const now = new Date();
@@ -5416,14 +5426,18 @@ function syncKEMPrices() {
 
 function applyAllPrices() {
   // read all price inputs from the prices tab and apply
+  // update EUR/USD (πρώτα, γιατί οι USD τιμές μετατρέπονται με αυτή)
+  const ruEl = document.getElementById('eurUsdRate');
+  if(ruEl) eurUsd = parseFloat(ruEl.value)||1.11;
   holdings.forEach(h => {
     const safeId = pcId(h.ticker);
     const inp = document.getElementById(safeId);
-    if(inp) { h.price = parseFloat(inp.value)||h.price; }
+    if(inp) {
+      const v = parseFloat(inp.value);
+      if(isUsdT(h.ticker)) { if(v>0) { h.priceUsd = v; h.price = v/eurUsd; } }
+      else { h.price = v||h.price; }
+    }
   });
-  // update EUR/USD
-  const ruEl = document.getElementById('eurUsdRate');
-  if(ruEl) eurUsd = parseFloat(ruEl.value)||1.11;
   recalc();
   // update date display
   const pdEl = document.getElementById('priceDate');
@@ -5439,7 +5453,12 @@ function applyAllPrices() {
     const priceMap = {};
     holdings.forEach(h => { priceMap[h.ticker] = h.price; });
     localStorage.setItem('vw_prices', JSON.stringify(priceMap));
+    const usdMap = {};
+    holdings.forEach(h => { if(isUsdT(h.ticker) && h.priceUsd>0) usdMap[h.ticker] = h.priceUsd; });
+    localStorage.setItem('vw_prices_usd', JSON.stringify(usdMap));
     localStorage.setItem('vw_eurUsd', eurUsd.toString());
+    localStorage.removeItem('vw_price_draft'); priceDirty = false;
+    recordSnap();
     localStorage.setItem('vw_priceDate', dateStr);
     localStorage.setItem('vw_priceTime', new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}));
   } catch(e) {}
@@ -5449,8 +5468,9 @@ function applyAllPrices() {
   holdings.forEach(h => {
     const safeId = pcId(h.ticker);
     const inp = document.getElementById(safeId);
-    if(inp) inp.value = h.price;
+    if(inp) inp.value = priceInputVal(h);
   });
+  refreshAll();
 }
 
 function clearSavedPrices() {
@@ -5461,17 +5481,25 @@ function clearSavedPrices() {
 function loadSavedPrices() {
   // ── LOAD FROM localStorage ──
   try {
-    const saved = localStorage.getItem('vw_prices');
-    if(saved) {
-      const priceMap = JSON.parse(saved);
-      holdings.forEach(h => { if(priceMap[h.ticker] !== undefined) h.price = priceMap[h.ticker]; });
-    }
+    // ισοτιμία πρώτα (οι USD τιμές μετατρέπονται με αυτή)
     const savedRate = localStorage.getItem('vw_eurUsd');
     if(savedRate) {
       eurUsd = parseFloat(savedRate)||1.11;
       const ruEl = document.getElementById('eurUsdRate');
       if(ruEl) ruEl.value = eurUsd.toFixed(3);
     }
+    const saved = localStorage.getItem('vw_prices');
+    if(saved) {
+      const priceMap = JSON.parse(saved);
+      holdings.forEach(h => { if(priceMap[h.ticker] !== undefined) h.price = priceMap[h.ticker]; });
+    }
+    let usdMap = null;
+    try { usdMap = JSON.parse(localStorage.getItem('vw_prices_usd')||'null'); } catch(e) {}
+    holdings.forEach(h => {
+      if(!isUsdT(h.ticker)) return;
+      if(usdMap && usdMap[h.ticker] > 0) { h.priceUsd = usdMap[h.ticker]; h.price = h.priceUsd/eurUsd; }
+      else if(h.price > 0) { h.priceUsd = h.price*eurUsd; }
+    });
     const savedDate = localStorage.getItem('vw_priceDate');
     if(savedDate) {
       const pdEl = document.getElementById('priceDate');
@@ -5480,6 +5508,55 @@ function loadSavedPrices() {
       const savedTime = localStorage.getItem('vw_priceTime') || '';
       if(savedEl) savedEl.textContent = '📅 Τελευταία ενημέρωση: '+savedDate+(savedTime?' '+savedTime:'')+' | EUR/USD: '+eurUsd.toFixed(3);
       document.getElementById('lastUpdated').textContent = 'Ενημέρωση: '+savedDate+(savedTime?' '+savedTime:'');
+    }
+  } catch(e) {}
+}
+
+// ── Πρόχειρο τιμών: ό,τι πληκτρολογείς σώζεται αμέσως (δεν χάνεται με refresh) ──
+let priceDirty = false, _draftT = null;
+function savePriceDraft(){
+  try {
+    const d = {};
+    document.querySelectorAll('input.pc-input').forEach(inp => {
+      const m = (inp.getAttribute('onchange')||'').match(/applyPrice\('([^']+)'/);
+      if(m && inp.value !== '') d[m[1]] = inp.value;
+    });
+    const ruEl = document.getElementById('eurUsdRate');
+    localStorage.setItem('vw_price_draft', JSON.stringify({t:Date.now(), rate: ruEl?ruEl.value:null, d}));
+  } catch(e) {}
+}
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if(t && t.classList && (t.classList.contains('pc-input') || t.id==='eurUsdRate')) {
+    priceDirty = true;
+    if(t.classList.contains('pc-input')) {
+      if(parseFloat(t.value) > 0) { t.classList.remove('needs-update'); t.classList.add('updated'); }
+      else { t.classList.remove('updated'); t.classList.add('needs-update'); }
+    }
+    clearTimeout(_draftT); _draftT = setTimeout(savePriceDraft, 250);
+  }
+});
+window.addEventListener('beforeunload', ev => {
+  if(priceDirty) { ev.preventDefault(); ev.returnValue = ''; return ''; }
+});
+function restorePriceDraft(){
+  try {
+    const raw = localStorage.getItem('vw_price_draft');
+    if(!raw) return;
+    const dr = JSON.parse(raw);
+    if(!dr || !dr.d) return;
+    const ruEl = document.getElementById('eurUsdRate');
+    if(dr.rate && ruEl) { ruEl.value = dr.rate; eurUsd = parseFloat(dr.rate)||eurUsd; }
+    let n = 0;
+    Object.entries(dr.d).forEach(([tk,v]) => {
+      const inp = document.querySelector('input.pc-input[onchange*="applyPrice(\''+tk.replace(/'/g,"\\'")+'\'"]');
+      if(inp) { inp.value = v; applyPrice(tk, v); n++; }
+    });
+    if(n) {
+      priceDirty = true;
+      const savedEl = document.getElementById('pricesLastSaved');
+      if(savedEl) { savedEl.textContent = '📝 Επαναφέρθηκαν '+n+' τιμές που είχες πληκτρολογήσει — πάτα «Εφαρμογή τιμών» για οριστική αποθήκευση'; savedEl.style.color = '#f59e0b'; }
+      showNotification('📝 Επαναφορά '+n+' πρόχειρων τιμών — πάτα Εφαρμογή τιμών');
     }
   } catch(e) {}
 }
@@ -5704,6 +5781,11 @@ async function autoFetchPrices() {
 // RECALC
 // ============================================================
 function recalc() {
+  const _kemMap = {'ΑΒΑΞ (KEM)':'ΑΒΑΞ','ALWN (KEM)':'ALWN'};
+  holdings.forEach(h => {
+    if(_kemMap[h.ticker]) { const m = holdings.find(x=>x.ticker===_kemMap[h.ticker]); if(m) h.price = m.price; }
+    if(isUsdT(h.ticker) && h.priceUsd>0) h.price = h.priceUsd/eurUsd;
+  });
   holdings.forEach(h => {
     h.value = h.shares * h.price;
     h.pl = h.value - h.invested;
@@ -5713,6 +5795,66 @@ function recalc() {
   buildHoldings();
   updateKPIs();
   syncKEMPrices(); // κρατάει KEM πάντα ενημερωμένο
+  holdings.forEach(h => {
+    const el = document.getElementById(pcId(h.ticker)+'_pl');
+    if(el) { const pc = h.avgCost>0 ? ((h.price-h.avgCost)/h.avgCost*100) : 0; el.textContent=(pc>=0?'+':'')+pc.toFixed(1)+'%'; el.className='pc-pl '+(pc>=0?'up':'down'); }
+  });
+  updateDashCash();
+  scheduleRefresh();
+}
+
+// Ενημέρωση όλων των tabs/γραφημάτων (debounced) — ώστε να μη χρειάζεται reload
+let _rfT = null;
+function scheduleRefresh(){ clearTimeout(_rfT); _rfT = setTimeout(refreshAll, 350); }
+function refreshAll(){
+  try { buildDividends(); } catch(e){ console.warn('refresh dividends', e); }
+  try { buildAllocation(); } catch(e){ console.warn('refresh allocation', e); }
+  try { drawPieChart(); } catch(e){ console.warn('refresh pie', e); }
+  try { drawAllocCompareChart(); } catch(e){ console.warn('refresh alloc chart', e); }
+  try { drawCashPieChart(); } catch(e){ console.warn('refresh cash pie', e); }
+  try { buildPlatforms(); } catch(e){ console.warn('refresh platforms', e); }
+  try { updateDashCash(); } catch(e){ console.warn('refresh dash cash', e); }
+}
+// Dashboard: Cash & Savings + Net Worth δυναμικά (πριν ήταν σταθερό κείμενο)
+function updateDashCash(){
+  const sv = getSavings();
+  const cash = sv.reduce((s,a)=>s+a.balance,0);
+  const port = holdings.filter(h=>!h.kem).reduce((s,h)=>s+h.value,0);
+  const set = (id,t)=>{ const e=document.getElementById(id); if(e) e.textContent=t; };
+  set('kpi-cash', fmtEur(Math.round(cash)));
+  set('kpi-cash-sub', sv.length+' λογαριασμοί');
+  set('kpi-nw', fmtEur(Math.round(port+cash)));
+  updatePerf();
+}
+// ── Αποδόσεις: υπολογίζονται από ιστορικό snapshots (αποθηκεύεται σε κάθε «Εφαρμογή τιμών») ──
+function portfolioValueNow(){ return holdings.filter(h=>!h.kem).reduce((s,h)=>s+h.value,0); }
+function getSnaps(){ try { return JSON.parse(localStorage.getItem('vw_snaps')||'[]'); } catch(e){ return []; } }
+function recordSnap(){
+  try {
+    const v = portfolioValueNow(); if(!(v>0)) return;
+    const d = new Date().toISOString().slice(0,10);
+    const a = getSnaps().filter(x=>x.d!==d); a.push({d, v:Math.round(v)});
+    a.sort((x,y)=>x.d.localeCompare(y.d));
+    localStorage.setItem('vw_snaps', JSON.stringify(a.slice(-500)));
+  } catch(e) {}
+}
+function updatePerf(){
+  const cur = portfolioValueNow(); if(!(cur>0)) return;
+  const snaps = getSnaps(); const DAY = 86400000; const now = new Date();
+  const todayStr = now.toISOString().slice(0,10);
+  const pick = (target, tol) => { let best=null, bd=1e18; snaps.forEach(sn => { if(sn.d===todayStr) return; const dd = Math.abs(new Date(sn.d)-target)/DAY; if(dd<=tol && dd<bd){ best=sn; bd=dd; } }); return best; };
+  const put = (id, pc, tip) => {
+    const el = document.getElementById(id); if(!el) return;
+    if(pc===null){ el.textContent='—'; el.className='val'; el.title='Δεν υπάρχει ακόμα ιστορικό για αυτή την περίοδο'; if(el.parentElement) el.parentElement.className='perf-badge'; return; }
+    el.textContent = (pc>=0?'+':'')+fmt(pc,1)+'%'; el.className='val '+(pc>=0?'up':'down'); el.title = tip||'';
+    if(el.parentElement) el.parentElement.className = 'perf-badge '+(pc>=0?'up':'down');
+  };
+  const per = (id, days, tol) => { const t = new Date(now - days*DAY); const sn = pick(t, tol); put(id, sn ? (cur/sn.v-1)*100 : null, sn ? 'Μεταβολή αξίας χαρτοφυλακίου από '+sn.d : ''); };
+  per('perf1m', 30, 10); per('perf3m', 91, 20); per('perf6m', 182, 30); per('perf1y', 365, 30);
+  const ytd = pick(new Date(now.getFullYear()-1, 11, 31), 20);
+  put('perfYTD', ytd ? (cur/ytd.v-1)*100 : null, ytd ? 'Από '+ytd.d : '');
+  const inv = holdings.filter(h=>!h.kem).reduce((s,h)=>s+h.invested,0);
+  put('perfAll', inv>0 ? (cur/inv-1)*100 : null, 'Κέρδος/ζημιά σε σχέση με το κόστος κτήσης (όλος ο χρόνος)');
 }
 
 function updateKPIs() {
@@ -6023,22 +6165,28 @@ function buildAllocation() {
 // ============================================================
 function updateKEM() {
   const pABAX = parseFloat(document.getElementById('kemABAX').value)||3.57;
-  const pALWN = parseFloat(document.getElementById('kemALWN').value)||13.47;
-  // KEM: 1450sh ΑΒΑΞ + 545sh ALWN (joint NBG/Sofi account)
+  const pALWN = parseFloat(document.getElementById('kemALWN').value)||13.69;
+  // KEM: 1450sh ΑΒΑΞ + 145sh ALWN (joint NBG/Sofi account)
   const vABAX = 1450 * pABAX;
-  const vALWN = 545 * pALWN;
-  const plABAX = vABAX - 5032;   // cost basis: 1450sh × €3.47
-  const plALWN = vALWN - 8682;   // cost basis: 545sh × €15.93
+  const vALWN = 145 * pALWN;
+  const plABAX = vABAX - 5118.50;   // cost basis: 1450sh × €3.53
+  const plALWN = vALWN - 2576.65;   // cost basis: 145sh × €17.77
   document.getElementById('kemABAXVal').textContent = fmtEur(Math.round(vABAX));
   document.getElementById('kemALWNVal').textContent = fmtEur(Math.round(vALWN));
   document.getElementById('kemABAXPL').textContent = (plABAX>=0?'+':'')+fmtEur(Math.round(plABAX));
   document.getElementById('kemABAXPL').className = plABAX>=0?'up':'down';
-  document.getElementById('kemABAXROI').textContent = fmtPct(plABAX/5032*100);
+  document.getElementById('kemABAXROI').textContent = fmtPct(plABAX/5118.50*100);
   document.getElementById('kemABAXROI').className = plABAX>=0?'up':'down';
   document.getElementById('kemALWNPL').textContent = (plALWN>=0?'+':'')+fmtEur(Math.round(plALWN));
   document.getElementById('kemALWNPL').className = plALWN>=0?'up':'down';
-  document.getElementById('kemALWNROI').textContent = fmtPct(plALWN/8682*100);
+  document.getElementById('kemALWNROI').textContent = fmtPct(plALWN/2576.65*100);
   document.getElementById('kemALWNROI').className = plALWN>=0?'up':'down';
+  // Κάρτες KEM πάνω-πάνω
+  { const sg=(id,t,cls)=>{const e=document.getElementById(id); if(e){e.textContent=t; if(cls) e.className=cls;}};
+    sg('kemCardABAX', fmtEur(Math.round(vABAX)));
+    sg('kemCardABAXsub', (plABAX>=0?'+':'')+fmtEur(Math.round(plABAX))+' ('+fmtPct(plABAX/5118.50*100)+')', 'kpi-sub '+(plABAX>=0?'up':'down'));
+    sg('kemCardALWN', fmtEur(Math.round(vALWN)));
+    sg('kemCardALWNsub', (plALWN>=0?'+':'')+fmtEur(Math.round(plALWN))+' ('+fmtPct(plALWN/2576.65*100)+')', 'kpi-sub '+(plALWN>=0?'up':'down')); }
   // Update KEM total
   const vTotalKEM = vABAX + vALWN;
   const plTotalKEM = plABAX + plALWN;
@@ -6088,6 +6236,7 @@ function drawPerfChart() {
 }
 
 function drawPieChart() {
+  { const _ex = Chart.getChart('pieChart'); if(_ex) _ex.destroy(); }
   const cats = getCategoryValues();
   const total = Object.values(cats).reduce((s,v)=>s+v,0);
   const ctx = document.getElementById('pieChart').getContext('2d');
@@ -6137,11 +6286,13 @@ function drawPieChart() {
 }
 
 function drawAllocCompareChart() {
+  { const _ex = Chart.getChart('allocCompareChart'); if(_ex) _ex.destroy(); }
   const cats = getCategoryValues();
-  const total = Object.values(cats).reduce((s,v)=>s+v,0) + 43000;
+  const _cashV = getSavings().reduce((s,a)=>s+a.balance,0);
+  const total = Object.values(cats).reduce((s,v)=>s+v,0) + _cashV;
   const labels = Object.keys(targetAllocation);
   const current = labels.map(l => {
-    if(l==='Cash') return (43000/total*100);
+    if(l==='Cash') return (_cashV/total*100);
     const v = cats[l]||0;
     return (v/total*100);
   });
@@ -6622,12 +6773,12 @@ function saveDiv() {
 const SAVINGS_VERSION = '2026-11-30-v2';
 const DEFAULT_SAVINGS = [
   { id:1, name:'TR Cash',        balance:7125,    rate:2.75, purpose:'Τοκίζεται' },
-  { id:2, name:'Πειραιώς Cash', balance:3383.38, rate:0,    purpose:'Pending απόφαση' },
+  { id:2, name:'Πειραιώς Cash', balance:3562, rate:0,    purpose:'Pending απόφαση' },
   { id:3, name:'Freedom24 Cash',balance:80.60,   rate:0,    purpose:'USD + EUR' },
   { id:4, name:'ΜΠΟΥΦ',         balance:6100,    rate:0,    purpose:'Emergency fund' },
   { id:5, name:'ΠΕΤΣ',          balance:11800,   rate:0,    purpose:'Γενικές αποταμιεύσεις' },
-  { id:6, name:'Sav Alpha Bank', balance:10000,  rate:0,    purpose:'Αποθεματικό' },
-  { id:7, name:'Sav NBG',        balance:11000,  rate:0,    purpose:'Κοινός / Λειτουργικά' },
+  { id:6, name:'Sav Alpha Bank', balance:20000,  rate:0,    purpose:'Αποθεματικό' },
+  { id:7, name:'Sav NBG',        balance:12000,  rate:0,    purpose:'Κοινός / Λειτουργικά' },
 ];
 function getSavings() {
   // Αν η version δεν ταιριάζει, κάνε reset με τις νέες DEFAULT_SAVINGS
@@ -6704,6 +6855,9 @@ function updateSavRow(id, val, field) {
   }
   // Ανανέωση πίτας και KPI αμέσως — δεν χρειάζεται να πατηθεί "Αποθήκευση"
   drawCashPieChart();
+  buildAllocation();
+  updateDashCash();
+  drawAllocCompareChart();
 }
 function saveSavings() {
   const now = new Date().toLocaleDateString('el-GR');
@@ -6713,6 +6867,8 @@ function saveSavings() {
   buildSavings();
   drawCashPieChart();
   buildAllocation(); // ανανέωσε Allocation με νέο CASH_VAL
+  updateDashCash();
+  drawAllocCompareChart();
   showNotification('✅ Savings αποθηκεύτηκαν! Allocation ανανεώθηκε.');
 }
 function openSavModal() { document.getElementById('savModal').classList.add('open'); }
@@ -6728,6 +6884,7 @@ function addSavAccount() {
   localStorage.setItem('vw_savings', JSON.stringify(data));
   closeSavModal();
   buildSavings();
+  refreshAll();
   showNotification('✅ Λογαριασμός προστέθηκε!');
 }
 function deleteSavAccount(id) {
@@ -6735,6 +6892,7 @@ function deleteSavAccount(id) {
   const data = getSavings().filter(a=>a.id!==id);
   localStorage.setItem('vw_savings', JSON.stringify(data));
   buildSavings();
+  refreshAll();
 }
 
 // ============================================================
@@ -7303,7 +7461,7 @@ function vwCollectData() {
   const data = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && (k.startsWith('vw_') || k === 'btc_price') && k !== 'vw_snapshot_stamp' && k !== 'vw_before_restore') data[k] = localStorage.getItem(k);
+    if (k && (k.startsWith('vw_') || k === 'btc_price') && k !== 'vw_snapshot_stamp' && k !== 'vw_before_restore' && k !== 'vw_price_draft') data[k] = localStorage.getItem(k);
   }
   return data;
 }
@@ -7396,6 +7554,8 @@ function restoreFromFile(ev) {
       if (!confirm('Το Restore θα αντικαταστήσει τα τωρινά δεδομένα με αυτά του αρχείου (' + keys.length + ' ομάδες). Συνέχεια;')) return;
       try { localStorage.setItem('vw_before_restore', JSON.stringify(vwCollectData())); } catch(e) {}
       keys.forEach(k => localStorage.setItem(k, incoming[k]));
+      try { localStorage.removeItem('vw_price_draft'); } catch(e) {}
+      priceDirty = false;
       showNotification('✅ Restore: ' + keys.length + ' ομάδες δεδομένων — ανανέωση...');
       setTimeout(() => location.reload(), 900);
     } catch(e) { showNotification('⚠️ Restore απέτυχε: ' + e.message); }
@@ -7503,8 +7663,8 @@ function backupExcelJson() {
       ['Ticker','Μετοχές','Avg Cost (€)','Τρέχ. Τιμή (€)','Αξία (€)','P/L (€)','ROI %']];
     const kemAbaxPrice = parseFloat(document.getElementById('kemABAX')?.value)||3.57;
     const kemAlwnPrice = parseFloat(document.getElementById('kemALWN')?.value)||13.47;
-    kemRows.push(['ΑΒΑΞ',1450,3.47,kemAbaxPrice,Math.round(1450*kemAbaxPrice*100)/100,Math.round((1450*kemAbaxPrice-1450*3.47)*100)/100,Math.round((kemAbaxPrice/3.47-1)*10000)/100]);
-    kemRows.push(['ALWN',145,15.93,kemAlwnPrice,Math.round(145*kemAlwnPrice*100)/100,Math.round((145*kemAlwnPrice-145*15.93)*100)/100,Math.round((kemAlwnPrice/15.93-1)*10000)/100]);
+    kemRows.push(['ΑΒΑΞ',1450,3.53,kemAbaxPrice,Math.round(1450*kemAbaxPrice*100)/100,Math.round((1450*kemAbaxPrice-5118.5)*100)/100,Math.round((kemAbaxPrice*1450/5118.5-1)*10000)/100]);
+    kemRows.push(['ALWN',145,17.77,kemAlwnPrice,Math.round(145*kemAlwnPrice*100)/100,Math.round((145*kemAlwnPrice-2576.65)*100)/100,Math.round((kemAlwnPrice*145/2576.65-1)*10000)/100]);
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(kemRows), '🤝 KEM');
 
     // ── TAB: Savings ──
@@ -7613,7 +7773,7 @@ function runSelfTest() {
   check('Savings: ΜΠΟΥΦ=6100', savData.find(a=>a.name==='ΜΠΟΥΦ')?.balance === 6100, savData.find(a=>a.name==='ΜΠΟΥΦ')?.balance);
   check('Savings: ΠΕΤΣ=11800', savData.find(a=>a.name==='ΠΕΤΣ')?.balance === 11800, savData.find(a=>a.name==='ΠΕΤΣ')?.balance);
   check('Savings: TR Cash=7125', savData.find(a=>a.name==='TR Cash')?.balance === 7125, savData.find(a=>a.name==='TR Cash')?.balance);
-  check('Savings: NBG=11000', savData.find(a=>a.name==='Sav NBG')?.balance === 11000, savData.find(a=>a.name==='Sav NBG')?.balance);
+  check('Savings: NBG=12000', savData.find(a=>a.name==='Sav NBG')?.balance === 12000, savData.find(a=>a.name==='Sav NBG')?.balance);
   // Savings sum: έλεγχος ότι displayed = πραγματικό άθροισμα
   const savDisplayed = parseFloat((savElText||'').replace('€','').replace(/\./g,'').replace(',','.')) || 0;
   const savDiff = Math.abs(savTotal - savDisplayed);
@@ -7633,7 +7793,7 @@ function runSelfTest() {
   });
 
   // 7. Holdings KPI vs calculated
-  const holdingsCalc = holdings.reduce((s,h)=>s+h.value,0);
+  const holdingsCalc = holdings.filter(h=>!h.kem).reduce((s,h)=>s+h.value,0);
   const holdingsKpiText = document.getElementById('kpi-total')?.textContent||'';
   const holdingsKpiVal = parseFloat(holdingsKpiText.replace('€','').replace(/\./g,'').replace(',','.'));
   const holdingsDiff = Math.abs(holdingsCalc - holdingsKpiVal);
