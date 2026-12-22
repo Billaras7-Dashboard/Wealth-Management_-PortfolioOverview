@@ -291,8 +291,8 @@
     <span class="last-updated" id="lastUpdated">Ενημέρωση: 30/11/2026 02:23 μ.μ.</span>
     <button class="btn-sm" onclick="showTab('prices')">💹 Τιμές</button>
     <button class="btn-sm" onclick="backupAll()" title="Full backup: ένα αρχείο HTML με κώδικα + όλα τα δεδομένα (δουλεύει και σε κινητό)">💾 Backup</button>
-    <button class="btn-sm" onclick="document.getElementById('restoreFile').click()" title="Φόρτωση δεδομένων από αρχείο backup (.json ή full backup)">📥 Restore</button>
-    <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreFromFile(event)">
+    <button class="btn-sm" onclick="document.getElementById('restoreFile').click()" title="Φόρτωση δεδομένων από αρχείο backup (.json ή viking_full_backup .html)">📥 Restore</button>
+    <input type="file" id="restoreFile" accept=".json,.html,application/json,text/html" style="display:none" onchange="restoreFromFile(event)">
     <button class="btn-sm" onclick="backupExcelJson()" title="Excel + JSON">📊 Excel</button>
     <button class="btn-sm" onclick="runSelfTest()" title="Self-test: ελέγχει όλα τα tabs, τιμές και αθροίσματα" style="background:#7c3aed;">🧪 Self-Test</button>
     <button class="btn-update" onclick="applyAllPrices()">✅ Εφαρμογή τιμών</button>
@@ -7303,13 +7303,17 @@ function vwCollectData() {
   const data = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && (k.startsWith('vw_') || k === 'btc_price') && k !== 'vw_snapshot_stamp') data[k] = localStorage.getItem(k);
+    if (k && (k.startsWith('vw_') || k === 'btc_price') && k !== 'vw_snapshot_stamp' && k !== 'vw_before_restore') data[k] = localStorage.getItem(k);
   }
   return data;
 }
 
 async function backupAll() {
   try {
+    // Τα tags χτίζονται από κομμάτια ώστε ο κώδικας να μην περιέχει ποτέ αυτούσια τα strings που ψάχνει
+    const LT = '<';
+    const OPEN = LT + 'script id="vw-embedded-data">';
+    const CLOSE = LT + '/script>';
     const now = new Date();
     const stamp = now.toISOString().slice(0,16).replace(/[-:T]/g,'');
     const timeStr = now.toLocaleDateString('el-GR') + ' ' + now.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});
@@ -7321,21 +7325,36 @@ async function backupAll() {
       const r = await fetch(location.href.split('#')[0].split('?')[0], {cache:'no-store'});
       if (r.ok) src = await r.text();
     } catch(e) {}
-    if (!src || src.indexOf('<body') < 0) src = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    if (!src || src.indexOf('function showTab') < 0) src = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const srcLen = src.length;
 
-    // Βγάζω παλιά ενσωματωμένα δεδομένα αν υπάρχουν
-    src = src.replace(/<script id="vw-embedded-data">[\s\S]*?<\/script>\s*/g, '');
-    src = src.replace(/<!-- Viking Wealth Snapshot[^>]*-->\s*/g, '');
+    // Βγάζω παλιά ενσωματωμένα δεδομένα (χωρίς regex, με ακριβή αναζήτηση)
+    for (let guard = 0; guard < 5; guard++) {
+      const i = src.indexOf(OPEN);
+      if (i < 0) break;
+      const j = src.indexOf(CLOSE, i);
+      if (j < 0) break;
+      src = src.slice(0, i) + src.slice(j + CLOSE.length).replace(/^\s+/, '');
+    }
+    // Βγάζω παλιό σχόλιο snapshot
+    const CMT = LT + '!-- Viking Wealth Snapshot';
+    const ci = src.indexOf(CMT);
+    if (ci >= 0) { const ce = src.indexOf('-' + '->', ci); if (ce > ci) src = src.slice(0, ci) + src.slice(ce + 3).replace(/^\s+/, ''); }
 
-    const payload = JSON.stringify({stamp: stamp, saved: timeStr, data: data}).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-    const embed = '<script id="vw-embedded-data">(function(){try{var S=' + payload + ';' +
+    const payload = JSON.stringify({stamp: stamp, saved: timeStr, data: data}).replace(/</g,'\\u003c').split('\u2028').join('\\u2028').split('\u2029').join('\\u2029');
+    const embed = OPEN + '(function(){try{var S=' + payload + ';' +
       "if(localStorage.getItem('vw_snapshot_stamp')!==S.stamp){for(var k in S.data){if(S.data[k]!==null)localStorage.setItem(k,S.data[k]);}localStorage.setItem('vw_snapshot_stamp',S.stamp);}" +
-      '}catch(e){}})();<\/script>\n';
+      '}catch(e){}})();' + CLOSE + '\n';
 
-    const m = src.match(/<body[^>]*>/i);
-    if (!m) throw new Error('no <body>');
-    const idx = src.indexOf(m[0]) + m[0].length;
-    const out = '<!-- Viking Wealth Snapshot ' + timeStr + ' -->\n' + src.slice(0, idx) + '\n' + embed + src.slice(idx);
+    const bi = src.indexOf(LT + 'body');
+    if (bi < 0) throw new Error('δεν βρέθηκε το body');
+    const be = src.indexOf('>', bi) + 1;
+    const out = LT + '!-- Viking Wealth Snapshot ' + timeStr + ' -' + '->\n' + src.slice(0, be) + '\n' + embed + src.slice(be);
+
+    // Έλεγχοι ακεραιότητας πριν κατέβει το αρχείο
+    if (out.indexOf('function showTab') < 0 || out.indexOf('function backupAll') < 0) throw new Error('λείπει κώδικας από το αρχείο');
+    if (out.length < srcLen * 0.97) throw new Error('το αρχείο βγήκε μικρότερο από το αναμενόμενο (' + out.length + ' < ' + srcLen + ')');
+    if (!/<\/html>\s*$/i.test(out)) throw new Error('το αρχείο δεν τελειώνει σωστά');
 
     try { localStorage.setItem('vw_snapshot_stamp', stamp); } catch(e) {}
     const blob = new Blob([out], {type:'text/html'});
@@ -7349,23 +7368,35 @@ async function backupAll() {
   }
 }
 
-// Restore από JSON backup (και παλιό format και νέο)
+// Restore από αρχείο backup: .json (παλιό ή νέο) ή viking_full_backup_*.html
 function restoreFromFile(ev) {
   const f = ev.target.files && ev.target.files[0];
   if (!f) return;
   const rd = new FileReader();
   rd.onload = () => {
     try {
-      const j = JSON.parse(rd.result);
+      const text = String(rd.result);
       const map = {prices:'vw_prices', eurUsd:'vw_eurUsd', priceDate:'vw_priceDate', transactions:'vw_tx', savings:'vw_savings', sav_date:'vw_sav_date', goals:'vw_goals'};
-      let n = 0;
-      if (j && j.data && typeof j.data === 'object') {
-        for (const [k,v] of Object.entries(j.data)) { if (v !== null) { localStorage.setItem(k, v); n++; } }
+      let incoming = null;   // {key: value}
+      const OPEN = '<' + 'script id="vw-embedded-data">';
+      const oi = text.indexOf(OPEN);
+      if (oi >= 0 && !/^\s*[\{\[]/.test(text)) {
+        // full backup html: διαβάζω τα ενσωματωμένα δεδομένα
+        const vs = text.indexOf('var S=', oi);
+        const ve = text.indexOf(";if(localStorage.getItem('vw_snapshot_stamp')", vs);
+        if (vs < 0 || ve < 0) throw new Error('δεν βρέθηκαν δεδομένα μέσα στο html');
+        incoming = JSON.parse(text.slice(vs + 6, ve)).data;
       } else {
-        for (const [a,k] of Object.entries(map)) { if (j[a] !== undefined && j[a] !== null) { localStorage.setItem(k, j[a]); n++; } }
+        const j = JSON.parse(text);
+        if (j && j.data && typeof j.data === 'object') incoming = j.data;
+        else { incoming = {}; for (const [a,k] of Object.entries(map)) { if (j[a] !== undefined && j[a] !== null) incoming[k] = j[a]; } }
       }
-      if (!n) throw new Error('άδειο ή άγνωστο αρχείο');
-      showNotification('✅ Restore: ' + n + ' ομάδες δεδομένων — ανανέωση...');
+      const keys = Object.keys(incoming || {}).filter(k => incoming[k] !== null && k !== 'vw_snapshot_stamp');
+      if (!keys.length) throw new Error('άδειο ή άγνωστο αρχείο');
+      if (!confirm('Το Restore θα αντικαταστήσει τα τωρινά δεδομένα με αυτά του αρχείου (' + keys.length + ' ομάδες). Συνέχεια;')) return;
+      try { localStorage.setItem('vw_before_restore', JSON.stringify(vwCollectData())); } catch(e) {}
+      keys.forEach(k => localStorage.setItem(k, incoming[k]));
+      showNotification('✅ Restore: ' + keys.length + ' ομάδες δεδομένων — ανανέωση...');
       setTimeout(() => location.reload(), 900);
     } catch(e) { showNotification('⚠️ Restore απέτυχε: ' + e.message); }
   };
